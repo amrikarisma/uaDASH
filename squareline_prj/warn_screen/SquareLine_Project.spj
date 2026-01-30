@@ -5,11 +5,11 @@
     "children": [
       {
         "guid": "GUID4788506-181613S77426",
-        "deepid": -428791016,
+        "deepid": 0,
         "children": [
           {
             "guid": "GUID18380590-400058S53619434",
-            "deepid": -518803073,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -57,7 +57,7 @@
                 "flags": 17,
                 "strtype": "OBJECT/Size",
                 "intarray": [
-                  800,
+                  1024,
                   80
                 ],
                 "InheritedType": 7
@@ -73,6 +73,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "BAR/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -133,6 +139,7 @@
               {
                 "nid": 1030,
                 "strtype": "BAR/Value",
+                "integer": 700,
                 "InheritedType": 6
               },
               {
@@ -233,12 +240,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "BAR",
-            "tree_closed": true
+            "saved_objtypeKey": "BAR"
           },
           {
             "guid": "GUID70668612-400080S121435",
-            "deepid": 1096026184,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -304,6 +310,12 @@
                 "InheritedType": 1
               },
               {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
+              },
+              {
                 "nid": 110,
                 "strtype": "OBJECT/Clickable",
                 "strval": "False",
@@ -363,7 +375,7 @@
                 "InheritedType": 10
               },
               {
-                "nid": 1050,
+                "nid": 1040,
                 "strtype": "LABEL/Recolor",
                 "strval": "False",
                 "InheritedType": 2
@@ -438,7 +450,7 @@
           },
           {
             "guid": "GUID62057180-406980S62453",
-            "deepid": 1096026184,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -504,6 +516,12 @@
                 "InheritedType": 1
               },
               {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
+              },
+              {
                 "nid": 110,
                 "strtype": "OBJECT/Clickable",
                 "strval": "False",
@@ -563,7 +581,7 @@
                 "InheritedType": 10
               },
               {
-                "nid": 1050,
+                "nid": 1040,
                 "strtype": "LABEL/Recolor",
                 "strval": "False",
                 "InheritedType": 2
@@ -634,12 +652,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID27119741-400085S984435",
-            "deepid": 1096026184,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -677,8 +694,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  -68,
-                  -50
+                  -53,
+                  -91
                 ],
                 "InheritedType": 7
               },
@@ -687,8 +704,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Size",
                 "intarray": [
-                  460,
-                  86
+                  492,
+                  85
                 ],
                 "InheritedType": 7
               },
@@ -703,6 +720,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -764,7 +787,7 @@
                 "InheritedType": 10
               },
               {
-                "nid": 1050,
+                "nid": 1040,
                 "strtype": "LABEL/Recolor",
                 "strval": "False",
                 "InheritedType": 2
@@ -839,7 +862,7 @@
           },
           {
             "guid": "GUID10664428-406979S3950453",
-            "deepid": 1096026184,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -877,8 +900,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  226,
-                  -71
+                  264,
+                  -131
                 ],
                 "InheritedType": 7
               },
@@ -903,6 +926,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -964,7 +993,7 @@
                 "InheritedType": 10
               },
               {
-                "nid": 1050,
+                "nid": 1040,
                 "strtype": "LABEL/Recolor",
                 "strval": "False",
                 "InheritedType": 2
@@ -1035,12 +1064,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID71927543-573534S986435",
-            "deepid": 1775842511,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -1078,8 +1106,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  300,
-                  306
+                  388,
+                  383
                 ],
                 "InheritedType": 7
               },
@@ -1088,8 +1116,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Size",
                 "intarray": [
-                  200,
-                  35
+                  250,
+                  44
                 ],
                 "InheritedType": 7
               },
@@ -1104,6 +1132,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "BAR/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -1269,7 +1303,7 @@
           },
           {
             "guid": "GUID68845566-573540S554435",
-            "deepid": -1889445223,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -1307,8 +1341,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  432,
-                  290
+                  572,
+                  361
                 ],
                 "InheritedType": 7
               },
@@ -1333,6 +1367,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -1394,7 +1434,7 @@
                 "InheritedType": 10
               },
               {
-                "nid": 1050,
+                "nid": 1040,
                 "strtype": "LABEL/Recolor",
                 "strval": "False",
                 "InheritedType": 2
@@ -1444,7 +1484,7 @@
           },
           {
             "guid": "GUID99017925-573536S394435",
-            "deepid": 1775842511,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -1483,7 +1523,7 @@
                 "strtype": "OBJECT/Position",
                 "intarray": [
                   17,
-                  266
+                  335
                 ],
                 "InheritedType": 7
               },
@@ -1492,8 +1532,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Size",
                 "intarray": [
-                  200,
-                  35
+                  250,
+                  44
                 ],
                 "InheritedType": 7
               },
@@ -1508,6 +1548,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "BAR/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -1669,12 +1715,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "BAR",
-            "tree_closed": true
+            "saved_objtypeKey": "BAR"
           },
           {
             "guid": "GUID70109663-573539S141435",
-            "deepid": -1889445223,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -1712,8 +1757,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  160,
-                  250
+                  210,
+                  320
                 ],
                 "InheritedType": 7
               },
@@ -1738,6 +1783,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -1799,7 +1850,7 @@
                 "InheritedType": 10
               },
               {
-                "nid": 1050,
+                "nid": 1040,
                 "strtype": "LABEL/Recolor",
                 "strval": "False",
                 "InheritedType": 2
@@ -1849,7 +1900,7 @@
           },
           {
             "guid": "GUID94383034-573542S983435",
-            "deepid": 1775842511,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -1888,7 +1939,7 @@
                 "strtype": "OBJECT/Position",
                 "intarray": [
                   17,
-                  346
+                  435
                 ],
                 "InheritedType": 7
               },
@@ -1897,8 +1948,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Size",
                 "intarray": [
-                  200,
-                  35
+                  250,
+                  44
                 ],
                 "InheritedType": 7
               },
@@ -1913,6 +1964,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "BAR/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -2073,12 +2130,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "BAR",
-            "tree_closed": true
+            "saved_objtypeKey": "BAR"
           },
           {
             "guid": "GUID70067317-573544S326435",
-            "deepid": -1889445223,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -2116,8 +2172,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  160,
-                  330
+                  210,
+                  415
                 ],
                 "InheritedType": 7
               },
@@ -2142,6 +2198,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -2203,7 +2265,7 @@
                 "InheritedType": 10
               },
               {
-                "nid": 1050,
+                "nid": 1040,
                 "strtype": "LABEL/Recolor",
                 "strval": "False",
                 "InheritedType": 2
@@ -2253,7 +2315,7 @@
           },
           {
             "guid": "GUID81553670-99411S243974165",
-            "deepid": 1096026184,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -2291,8 +2353,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  -65,
-                  215
+                  -90,
+                  264
                 ],
                 "InheritedType": 7
               },
@@ -2317,6 +2379,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -2378,7 +2446,7 @@
                 "InheritedType": 10
               },
               {
-                "nid": 1050,
+                "nid": 1040,
                 "strtype": "LABEL/Recolor",
                 "strval": "False",
                 "InheritedType": 2
@@ -2449,12 +2517,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID87011633-573547S835435",
-            "deepid": -1889445223,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -2492,8 +2559,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  432,
-                  450
+                  571,
+                  557
                 ],
                 "InheritedType": 7
               },
@@ -2518,6 +2585,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -2579,7 +2652,7 @@
                 "InheritedType": 10
               },
               {
-                "nid": 1050,
+                "nid": 1040,
                 "strtype": "LABEL/Recolor",
                 "strval": "False",
                 "InheritedType": 2
@@ -2629,7 +2702,7 @@
           },
           {
             "guid": "GUID13919336-573548S614435",
-            "deepid": 1775842511,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -2667,8 +2740,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  300,
-                  386
+                  387,
+                  479
                 ],
                 "InheritedType": 7
               },
@@ -2677,8 +2750,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Size",
                 "intarray": [
-                  200,
-                  35
+                  250,
+                  44
                 ],
                 "InheritedType": 7
               },
@@ -2693,6 +2766,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "BAR/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -2858,7 +2937,7 @@
           },
           {
             "guid": "GUID91711224-573549S535435",
-            "deepid": -1889445223,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -2896,8 +2975,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  432,
-                  370
+                  571,
+                  458
                 ],
                 "InheritedType": 7
               },
@@ -2922,6 +3001,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -2983,7 +3068,7 @@
                 "InheritedType": 10
               },
               {
-                "nid": 1050,
+                "nid": 1040,
                 "strtype": "LABEL/Recolor",
                 "strval": "False",
                 "InheritedType": 2
@@ -3033,7 +3118,7 @@
           },
           {
             "guid": "GUID15474977-573551S707435",
-            "deepid": 1775842511,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -3071,8 +3156,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  583,
-                  266
+                  755,
+                  335
                 ],
                 "InheritedType": 7
               },
@@ -3081,8 +3166,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Size",
                 "intarray": [
-                  200,
-                  35
+                  250,
+                  44
                 ],
                 "InheritedType": 7
               },
@@ -3097,6 +3182,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "BAR/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -3257,12 +3348,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "BAR",
-            "tree_closed": true
+            "saved_objtypeKey": "BAR"
           },
           {
             "guid": "GUID1576743-375556S506435",
-            "deepid": -1889445223,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -3300,8 +3390,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  726,
-                  250
+                  950,
+                  318
                 ],
                 "InheritedType": 7
               },
@@ -3326,6 +3416,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -3387,7 +3483,7 @@
                 "InheritedType": 10
               },
               {
-                "nid": 1050,
+                "nid": 1040,
                 "strtype": "LABEL/Recolor",
                 "strval": "False",
                 "InheritedType": 2
@@ -3437,7 +3533,7 @@
           },
           {
             "guid": "GUID64703795-375557S859435",
-            "deepid": 1775842511,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -3475,8 +3571,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  583,
-                  346
+                  755,
+                  435
                 ],
                 "InheritedType": 7
               },
@@ -3485,8 +3581,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Size",
                 "intarray": [
-                  200,
-                  35
+                  250,
+                  44
                 ],
                 "InheritedType": 7
               },
@@ -3501,6 +3597,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "BAR/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -3662,12 +3764,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "BAR",
-            "tree_closed": true
+            "saved_objtypeKey": "BAR"
           },
           {
             "guid": "GUID49746095-375559S59502435",
-            "deepid": -1889445223,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -3705,8 +3806,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  726,
-                  330
+                  947,
+                  416
                 ],
                 "InheritedType": 7
               },
@@ -3731,6 +3832,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -3792,7 +3899,7 @@
                 "InheritedType": 10
               },
               {
-                "nid": 1050,
+                "nid": 1040,
                 "strtype": "LABEL/Recolor",
                 "strval": "False",
                 "InheritedType": 2
@@ -3842,7 +3949,7 @@
           },
           {
             "guid": "GUID58968941-375560S449435",
-            "deepid": 1775842511,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -3880,8 +3987,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  583,
-                  426
+                  755,
+                  525
                 ],
                 "InheritedType": 7
               },
@@ -3890,8 +3997,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Size",
                 "intarray": [
-                  200,
-                  35
+                  250,
+                  44
                 ],
                 "InheritedType": 7
               },
@@ -3906,6 +4013,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "BAR/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -4066,12 +4179,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "BAR",
-            "tree_closed": true
+            "saved_objtypeKey": "BAR"
           },
           {
             "guid": "GUID46184477-375562S394435",
-            "deepid": -1889445223,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -4109,8 +4221,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  726,
-                  409
+                  949,
+                  507
                 ],
                 "InheritedType": 7
               },
@@ -4135,6 +4247,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -4196,7 +4314,7 @@
                 "InheritedType": 10
               },
               {
-                "nid": 1050,
+                "nid": 1040,
                 "strtype": "LABEL/Recolor",
                 "strval": "False",
                 "InheritedType": 2
@@ -4246,7 +4364,7 @@
           },
           {
             "guid": "GUID13998859-406981S737453",
-            "deepid": 1203721866,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -4284,7 +4402,7 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  82,
+                  115,
                   94
                 ],
                 "InheritedType": 7
@@ -4310,6 +4428,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -4415,7 +4539,7 @@
           },
           {
             "guid": "GUID28785858-406983S46453",
-            "deepid": 1203721866,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -4453,7 +4577,7 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  174,
+                  240,
                   94
                 ],
                 "InheritedType": 7
@@ -4479,6 +4603,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -4584,7 +4714,7 @@
           },
           {
             "guid": "GUID72007866-406984S37375453",
-            "deepid": 1203721866,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -4622,7 +4752,7 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  276,
+                  365,
                   94
                 ],
                 "InheritedType": 7
@@ -4648,6 +4778,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -4749,12 +4885,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID93639517-406985S893453",
-            "deepid": 1203721866,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -4792,7 +4927,7 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  375,
+                  490,
                   94
                 ],
                 "InheritedType": 7
@@ -4818,6 +4953,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -4919,12 +5060,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID53316746-406986S231453",
-            "deepid": 1203721866,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -4962,7 +5102,7 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  474,
+                  615,
                   94
                 ],
                 "InheritedType": 7
@@ -4988,6 +5128,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -5089,12 +5235,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID21001315-406987S32110453",
-            "deepid": 1203721866,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -5132,7 +5277,7 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  574,
+                  740,
                   94
                 ],
                 "InheritedType": 7
@@ -5158,6 +5303,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -5259,12 +5410,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID89110-406988S922453",
-            "deepid": 1203721866,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -5302,7 +5452,7 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  675,
+                  865,
                   94
                 ],
                 "InheritedType": 7
@@ -5328,6 +5478,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -5429,12 +5585,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID77374398-406989S844453",
-            "deepid": 1096026184,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -5473,7 +5628,7 @@
                 "strtype": "OBJECT/Position",
                 "intarray": [
                   16,
-                  245
+                  315
                 ],
                 "InheritedType": 7
               },
@@ -5498,6 +5653,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -5559,7 +5720,7 @@
                 "InheritedType": 10
               },
               {
-                "nid": 1050,
+                "nid": 1040,
                 "strtype": "LABEL/Recolor",
                 "strval": "False",
                 "InheritedType": 2
@@ -5630,12 +5791,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID49920325-406990S742453",
-            "deepid": 1096026184,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -5674,7 +5834,7 @@
                 "strtype": "OBJECT/Position",
                 "intarray": [
                   16,
-                  325
+                  415
                 ],
                 "InheritedType": 7
               },
@@ -5699,6 +5859,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -5760,7 +5926,7 @@
                 "InheritedType": 10
               },
               {
-                "nid": 1050,
+                "nid": 1040,
                 "strtype": "LABEL/Recolor",
                 "strval": "False",
                 "InheritedType": 2
@@ -5831,12 +5997,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID85518952-406991S584453",
-            "deepid": 1096026184,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -5875,7 +6040,7 @@
                 "strtype": "OBJECT/Position",
                 "intarray": [
                   16,
-                  405
+                  505
                 ],
                 "InheritedType": 7
               },
@@ -5900,6 +6065,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -5961,7 +6132,7 @@
                 "InheritedType": 10
               },
               {
-                "nid": 1050,
+                "nid": 1040,
                 "strtype": "LABEL/Recolor",
                 "strval": "False",
                 "InheritedType": 2
@@ -6032,12 +6203,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID53758833-573545S212435",
-            "deepid": 1775842511,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -6076,7 +6246,7 @@
                 "strtype": "OBJECT/Position",
                 "intarray": [
                   17,
-                  426
+                  525
                 ],
                 "InheritedType": 7
               },
@@ -6085,8 +6255,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Size",
                 "intarray": [
-                  200,
-                  35
+                  250,
+                  44
                 ],
                 "InheritedType": 7
               },
@@ -6101,6 +6271,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "BAR/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -6262,12 +6438,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "BAR",
-            "tree_closed": true
+            "saved_objtypeKey": "BAR"
           },
           {
             "guid": "GUID36999313-99412S4624165",
-            "deepid": -1889445223,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -6305,8 +6480,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  160,
-                  409
+                  210,
+                  506
                 ],
                 "InheritedType": 7
               },
@@ -6331,6 +6506,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -6392,7 +6573,7 @@
                 "InheritedType": 10
               },
               {
-                "nid": 1050,
+                "nid": 1040,
                 "strtype": "LABEL/Recolor",
                 "strval": "False",
                 "InheritedType": 2
@@ -6442,7 +6623,7 @@
           },
           {
             "guid": "GUID71854615-406992S106453",
-            "deepid": 1096026184,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -6480,8 +6661,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  582,
-                  245
+                  755,
+                  315
                 ],
                 "InheritedType": 7
               },
@@ -6506,6 +6687,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -6567,7 +6754,7 @@
                 "InheritedType": 10
               },
               {
-                "nid": 1050,
+                "nid": 1040,
                 "strtype": "LABEL/Recolor",
                 "strval": "False",
                 "InheritedType": 2
@@ -6638,12 +6825,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID58972444-406993S792453",
-            "deepid": 1096026184,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -6681,8 +6867,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  582,
-                  325
+                  755,
+                  415
                 ],
                 "InheritedType": 7
               },
@@ -6707,6 +6893,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -6768,7 +6960,7 @@
                 "InheritedType": 10
               },
               {
-                "nid": 1050,
+                "nid": 1040,
                 "strtype": "LABEL/Recolor",
                 "strval": "False",
                 "InheritedType": 2
@@ -6839,12 +7031,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID23956034-406994S631453",
-            "deepid": 1096026184,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -6882,8 +7073,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  582,
-                  405
+                  755,
+                  505
                 ],
                 "InheritedType": 7
               },
@@ -6908,6 +7099,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -6969,7 +7166,7 @@
                 "InheritedType": 10
               },
               {
-                "nid": 1050,
+                "nid": 1040,
                 "strtype": "LABEL/Recolor",
                 "strval": "False",
                 "InheritedType": 2
@@ -7040,12 +7237,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID41326298-406995S828453",
-            "deepid": 1096026184,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -7083,8 +7279,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  -77,
-                  53
+                  -100,
+                  64
                 ],
                 "InheritedType": 7
               },
@@ -7109,6 +7305,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -7170,7 +7372,7 @@
                 "InheritedType": 10
               },
               {
-                "nid": 1050,
+                "nid": 1040,
                 "strtype": "LABEL/Recolor",
                 "strval": "False",
                 "InheritedType": 2
@@ -7241,12 +7443,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID73193403-406996S73453",
-            "deepid": 1096026184,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -7284,8 +7485,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  -77,
-                  134
+                  -102,
+                  162
                 ],
                 "InheritedType": 7
               },
@@ -7310,6 +7511,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -7371,7 +7578,7 @@
                 "InheritedType": 10
               },
               {
-                "nid": 1050,
+                "nid": 1040,
                 "strtype": "LABEL/Recolor",
                 "strval": "False",
                 "InheritedType": 2
@@ -7442,12 +7649,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID58493595-471500S230454",
-            "deepid": -2051192864,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -7486,7 +7692,7 @@
                 "strtype": "OBJECT/Position",
                 "intarray": [
                   17,
-                  68
+                  90
                 ],
                 "InheritedType": 7
               },
@@ -7511,6 +7717,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -7616,7 +7828,7 @@
           },
           {
             "guid": "GUID85819674-471502S980454",
-            "deepid": -2051192864,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -7654,8 +7866,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  107,
-                  68
+                  128,
+                  90
                 ],
                 "InheritedType": 7
               },
@@ -7680,6 +7892,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -7781,12 +7999,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID86646544-471503S710454",
-            "deepid": -2051192864,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -7824,8 +8041,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  192,
-                  68
+                  240,
+                  90
                 ],
                 "InheritedType": 7
               },
@@ -7850,6 +8067,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -7951,12 +8174,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID56965058-471504S754454",
-            "deepid": -2051192864,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -7995,7 +8217,7 @@
                 "strtype": "OBJECT/Position",
                 "intarray": [
                   17,
-                  148
+                  190
                 ],
                 "InheritedType": 7
               },
@@ -8020,6 +8242,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -8125,7 +8353,7 @@
           },
           {
             "guid": "GUID66599242-471505S294454",
-            "deepid": -2051192864,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -8163,8 +8391,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  107,
-                  148
+                  128,
+                  190
                 ],
                 "InheritedType": 7
               },
@@ -8189,6 +8417,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -8294,7 +8528,7 @@
           },
           {
             "guid": "GUID52309822-471506S51263454",
-            "deepid": -2051192864,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -8332,8 +8566,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  197,
-                  148
+                  240,
+                  190
                 ],
                 "InheritedType": 7
               },
@@ -8358,6 +8592,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -8463,7 +8703,7 @@
           },
           {
             "guid": "GUID33819685-471507S430454",
-            "deepid": -2051192864,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -8501,8 +8741,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  192,
-                  228
+                  240,
+                  280
                 ],
                 "InheritedType": 7
               },
@@ -8527,6 +8767,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -8632,7 +8878,7 @@
           },
           {
             "guid": "GUID76735784-471508S927454",
-            "deepid": -2051192864,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -8671,7 +8917,7 @@
                 "strtype": "OBJECT/Position",
                 "intarray": [
                   17,
-                  228
+                  280
                 ],
                 "InheritedType": 7
               },
@@ -8696,6 +8942,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -8797,12 +9049,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID87113733-471509S384454",
-            "deepid": -2051192864,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -8840,8 +9091,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  113,
-                  228
+                  128,
+                  280
                 ],
                 "InheritedType": 7
               },
@@ -8866,6 +9117,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -8967,12 +9224,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID54119880-471510S563454",
-            "deepid": -2051192864,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -9010,8 +9266,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  -93,
-                  109
+                  -121,
+                  140
                 ],
                 "InheritedType": 7
               },
@@ -9036,6 +9292,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -9137,12 +9399,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID62179774-471511S882454",
-            "deepid": -2051192864,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -9180,8 +9441,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  3,
-                  109
+                  0,
+                  140
                 ],
                 "InheritedType": 7
               },
@@ -9206,6 +9467,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -9307,12 +9574,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID40089903-471512S58532454",
-            "deepid": -2051192864,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -9350,8 +9616,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  90,
-                  109
+                  113,
+                  140
                 ],
                 "InheritedType": 7
               },
@@ -9376,6 +9642,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -9477,12 +9749,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID16142470-471513S395454",
-            "deepid": -2051192864,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -9520,8 +9791,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  87,
-                  188
+                  113,
+                  240
                 ],
                 "InheritedType": 7
               },
@@ -9546,6 +9817,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -9647,12 +9924,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID33217233-471514S862454",
-            "deepid": -2051192864,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -9690,8 +9966,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  1,
-                  188
+                  0,
+                  240
                 ],
                 "InheritedType": 7
               },
@@ -9716,6 +9992,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -9817,12 +10099,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID35673468-471515S35092454",
-            "deepid": -2051192864,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -9860,8 +10141,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  -95,
-                  188
+                  -120,
+                  240
                 ],
                 "InheritedType": 7
               },
@@ -9886,6 +10167,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -9987,12 +10274,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID51493829-471516S492454",
-            "deepid": -2051192864,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -10030,8 +10316,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  -207,
-                  68
+                  -260,
+                  90
                 ],
                 "InheritedType": 7
               },
@@ -10056,6 +10342,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -10157,12 +10449,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID9875211-471517S498454",
-            "deepid": -2051192864,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -10200,8 +10491,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  -105,
-                  68
+                  -138,
+                  90
                 ],
                 "InheritedType": 7
               },
@@ -10226,6 +10517,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -10327,12 +10624,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID21796567-471518S44382454",
-            "deepid": -2051192864,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -10371,7 +10667,7 @@
                 "strtype": "OBJECT/Position",
                 "intarray": [
                   -17,
-                  68
+                  90
                 ],
                 "InheritedType": 7
               },
@@ -10396,6 +10692,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -10497,12 +10799,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID40395597-471519S651454",
-            "deepid": -2051192864,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -10540,8 +10841,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  -212,
-                  148
+                  -260,
+                  190
                 ],
                 "InheritedType": 7
               },
@@ -10566,6 +10867,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -10671,7 +10978,7 @@
           },
           {
             "guid": "GUID78956315-471520S730454",
-            "deepid": -2051192864,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -10709,8 +11016,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  -110,
-                  148
+                  -138,
+                  190
                 ],
                 "InheritedType": 7
               },
@@ -10735,6 +11042,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -10836,12 +11149,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID61668962-471521S185454",
-            "deepid": -2051192864,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -10880,7 +11192,7 @@
                 "strtype": "OBJECT/Position",
                 "intarray": [
                   -17,
-                  148
+                  190
                 ],
                 "InheritedType": 7
               },
@@ -10905,6 +11217,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -11006,12 +11324,11 @@
                 "InheritedType": 11
               }
             ],
-            "saved_objtypeKey": "LABEL",
-            "tree_closed": true
+            "saved_objtypeKey": "LABEL"
           },
           {
             "guid": "GUID48548203-471522S35650454",
-            "deepid": -2051192864,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -11050,7 +11367,7 @@
                 "strtype": "OBJECT/Position",
                 "intarray": [
                   -16,
-                  228
+                  280
                 ],
                 "InheritedType": 7
               },
@@ -11075,6 +11392,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -11180,7 +11503,7 @@
           },
           {
             "guid": "GUID58558623-471523S846454",
-            "deepid": -2051192864,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -11218,8 +11541,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  -111,
-                  228
+                  -138,
+                  280
                 ],
                 "InheritedType": 7
               },
@@ -11244,6 +11567,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -11349,7 +11678,7 @@
           },
           {
             "guid": "GUID85192767-471524S41801454",
-            "deepid": -2051192864,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -11387,8 +11716,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  -207,
-                  228
+                  -260,
+                  280
                 ],
                 "InheritedType": 7
               },
@@ -11413,6 +11742,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -11518,8 +11853,8 @@
           }
         ],
         "isPage": true,
-        "editor_posx": 1850,
-        "editor_posy": -1000,
+        "editor_posx": 2362,
+        "editor_posy": -1256,
         "dont_export": false,
         "locked": true,
         "properties": [
@@ -11557,6 +11892,12 @@
             "flags": 1048576,
             "strtype": "OBJECT/Flags",
             "InheritedType": 1
+          },
+          {
+            "nid": 100,
+            "strtype": "SCREEN/Hidden",
+            "strval": "False",
+            "InheritedType": 2
           },
           {
             "nid": 225,
@@ -11998,11 +12339,11 @@
       },
       {
         "guid": "GUID5135271-102348S404424174",
-        "deepid": 616042044,
+        "deepid": 0,
         "children": [
           {
             "guid": "GUID65137659-102351S272464174",
-            "deepid": 378029798,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -12040,8 +12381,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  -1,
-                  -219
+                  -2,
+                  -282
                 ],
                 "InheritedType": 7
               },
@@ -12066,6 +12407,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -12171,15 +12518,15 @@
           },
           {
             "guid": "GUID30308637-102376S1454174",
-            "deepid": -2000868914,
+            "deepid": 0,
             "children": [
               {
                 "guid": "GUID74166847-102374S8014174",
-                "deepid": -1207674446,
+                "deepid": 0,
                 "children": [
                   {
                     "guid": "GUID72766292-102382S277154174",
-                    "deepid": 1444694991,
+                    "deepid": 0,
                     "dont_export": false,
                     "locked": false,
                     "properties": [
@@ -12243,6 +12590,12 @@
                         "flags": 1048576,
                         "strtype": "OBJECT/Flags",
                         "InheritedType": 1
+                      },
+                      {
+                        "nid": 100,
+                        "strtype": "LABEL/Hidden",
+                        "strval": "False",
+                        "InheritedType": 2
                       },
                       {
                         "nid": 110,
@@ -12412,6 +12765,12 @@
                     "InheritedType": 1
                   },
                   {
+                    "nid": 100,
+                    "strtype": "BUTTON/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
+                  },
+                  {
                     "nid": 225,
                     "flags": 1048576,
                     "strtype": "OBJECT/Scrolling",
@@ -12559,12 +12918,11 @@
                     "InheritedType": 4
                   }
                 ],
-                "saved_objtypeKey": "BUTTON",
-                "tree_closed": true
+                "saved_objtypeKey": "BUTTON"
               },
               {
                 "guid": "GUID12638335-102378S4964174",
-                "deepid": 1443778602,
+                "deepid": 0,
                 "dont_export": false,
                 "locked": false,
                 "properties": [
@@ -12628,6 +12986,12 @@
                     "flags": 1048576,
                     "strtype": "OBJECT/Flags",
                     "InheritedType": 1
+                  },
+                  {
+                    "nid": 100,
+                    "strtype": "LABEL/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
                   },
                   {
                     "nid": 110,
@@ -12739,7 +13103,7 @@
               },
               {
                 "guid": "GUID94625466-102358S2894174",
-                "deepid": -741314296,
+                "deepid": 0,
                 "dont_export": false,
                 "locked": false,
                 "properties": [
@@ -12803,6 +13167,12 @@
                     "flags": 1048576,
                     "strtype": "OBJECT/Flags",
                     "InheritedType": 1
+                  },
+                  {
+                    "nid": 100,
+                    "strtype": "LABEL/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
                   },
                   {
                     "nid": 110,
@@ -12908,11 +13278,11 @@
               },
               {
                 "guid": "GUID24064654-102385S2224174",
-                "deepid": -1207674446,
+                "deepid": 0,
                 "children": [
                   {
                     "guid": "GUID71380588-102384S2224174",
-                    "deepid": 1444694991,
+                    "deepid": 0,
                     "dont_export": false,
                     "locked": false,
                     "properties": [
@@ -12976,6 +13346,12 @@
                         "flags": 1048576,
                         "strtype": "OBJECT/Flags",
                         "InheritedType": 1
+                      },
+                      {
+                        "nid": 100,
+                        "strtype": "LABEL/Hidden",
+                        "strval": "False",
+                        "InheritedType": 2
                       },
                       {
                         "nid": 110,
@@ -13145,6 +13521,12 @@
                     "InheritedType": 1
                   },
                   {
+                    "nid": 100,
+                    "strtype": "BUTTON/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
+                  },
+                  {
                     "nid": 225,
                     "flags": 1048576,
                     "strtype": "OBJECT/Scrolling",
@@ -13292,12 +13674,11 @@
                     "InheritedType": 4
                   }
                 ],
-                "saved_objtypeKey": "BUTTON",
-                "tree_closed": true
+                "saved_objtypeKey": "BUTTON"
               },
               {
                 "guid": "GUID13441095-102411S3394174",
-                "deepid": 757499282,
+                "deepid": 0,
                 "dont_export": false,
                 "locked": false,
                 "properties": [
@@ -13361,6 +13742,12 @@
                     "flags": 1048576,
                     "strtype": "OBJECT/Flags",
                     "InheritedType": 1
+                  },
+                  {
+                    "nid": 100,
+                    "strtype": "LABEL/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
                   },
                   {
                     "nid": 110,
@@ -13530,6 +13917,12 @@
                 "InheritedType": 1
               },
               {
+                "nid": 100,
+                "strtype": "CONTAINER/Hidden",
+                "strval": "False",
+                "InheritedType": 2
+              },
+              {
                 "nid": 110,
                 "strtype": "OBJECT/Clickable",
                 "strval": "False",
@@ -13598,15 +13991,15 @@
           },
           {
             "guid": "GUID86102454-102392S2744174",
-            "deepid": -2000868914,
+            "deepid": 0,
             "children": [
               {
                 "guid": "GUID55688095-102387S2734174",
-                "deepid": -1207674446,
+                "deepid": 0,
                 "children": [
                   {
                     "guid": "GUID81178511-102386S2734174",
-                    "deepid": 1444694991,
+                    "deepid": 0,
                     "dont_export": false,
                     "locked": false,
                     "properties": [
@@ -13670,6 +14063,12 @@
                         "flags": 1048576,
                         "strtype": "OBJECT/Flags",
                         "InheritedType": 1
+                      },
+                      {
+                        "nid": 100,
+                        "strtype": "LABEL/Hidden",
+                        "strval": "False",
+                        "InheritedType": 2
                       },
                       {
                         "nid": 110,
@@ -13839,6 +14238,12 @@
                     "InheritedType": 1
                   },
                   {
+                    "nid": 100,
+                    "strtype": "BUTTON/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
+                  },
+                  {
                     "nid": 225,
                     "flags": 1048576,
                     "strtype": "OBJECT/Scrolling",
@@ -13986,12 +14391,11 @@
                     "InheritedType": 4
                   }
                 ],
-                "saved_objtypeKey": "BUTTON",
-                "tree_closed": true
+                "saved_objtypeKey": "BUTTON"
               },
               {
                 "guid": "GUID33271130-102388S2734174",
-                "deepid": 1443778602,
+                "deepid": 0,
                 "dont_export": false,
                 "locked": false,
                 "properties": [
@@ -14055,6 +14459,12 @@
                     "flags": 1048576,
                     "strtype": "OBJECT/Flags",
                     "InheritedType": 1
+                  },
+                  {
+                    "nid": 100,
+                    "strtype": "LABEL/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
                   },
                   {
                     "nid": 110,
@@ -14166,11 +14576,11 @@
               },
               {
                 "guid": "GUID24579018-102391S2744174",
-                "deepid": -1207674446,
+                "deepid": 0,
                 "children": [
                   {
                     "guid": "GUID94836315-102390S2744174",
-                    "deepid": 1444694991,
+                    "deepid": 0,
                     "dont_export": false,
                     "locked": false,
                     "properties": [
@@ -14234,6 +14644,12 @@
                         "flags": 1048576,
                         "strtype": "OBJECT/Flags",
                         "InheritedType": 1
+                      },
+                      {
+                        "nid": 100,
+                        "strtype": "LABEL/Hidden",
+                        "strval": "False",
+                        "InheritedType": 2
                       },
                       {
                         "nid": 110,
@@ -14403,6 +14819,12 @@
                     "InheritedType": 1
                   },
                   {
+                    "nid": 100,
+                    "strtype": "BUTTON/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
+                  },
+                  {
                     "nid": 225,
                     "flags": 1048576,
                     "strtype": "OBJECT/Scrolling",
@@ -14550,12 +14972,11 @@
                     "InheritedType": 4
                   }
                 ],
-                "saved_objtypeKey": "BUTTON",
-                "tree_closed": true
+                "saved_objtypeKey": "BUTTON"
               },
               {
                 "guid": "GUID71583800-102360S3304174",
-                "deepid": -741314296,
+                "deepid": 0,
                 "dont_export": false,
                 "locked": false,
                 "properties": [
@@ -14619,6 +15040,12 @@
                     "flags": 1048576,
                     "strtype": "OBJECT/Flags",
                     "InheritedType": 1
+                  },
+                  {
+                    "nid": 100,
+                    "strtype": "LABEL/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
                   },
                   {
                     "nid": 110,
@@ -14724,7 +15151,7 @@
               },
               {
                 "guid": "GUID79533065-102393S9734174",
-                "deepid": 757499282,
+                "deepid": 0,
                 "dont_export": false,
                 "locked": false,
                 "properties": [
@@ -14788,6 +15215,12 @@
                     "flags": 1048576,
                     "strtype": "OBJECT/Flags",
                     "InheritedType": 1
+                  },
+                  {
+                    "nid": 100,
+                    "strtype": "LABEL/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
                   },
                   {
                     "nid": 110,
@@ -14957,6 +15390,12 @@
                 "InheritedType": 1
               },
               {
+                "nid": 100,
+                "strtype": "CONTAINER/Hidden",
+                "strval": "False",
+                "InheritedType": 2
+              },
+              {
                 "nid": 110,
                 "strtype": "OBJECT/Clickable",
                 "strval": "False",
@@ -15025,15 +15464,15 @@
           },
           {
             "guid": "GUID14558728-102402S6714174",
-            "deepid": -2000868914,
+            "deepid": 0,
             "children": [
               {
                 "guid": "GUID67442329-102396S6704174",
-                "deepid": -1207674446,
+                "deepid": 0,
                 "children": [
                   {
                     "guid": "GUID13888733-102395S6704174",
-                    "deepid": 1444694991,
+                    "deepid": 0,
                     "dont_export": false,
                     "locked": false,
                     "properties": [
@@ -15097,6 +15536,12 @@
                         "flags": 1048576,
                         "strtype": "OBJECT/Flags",
                         "InheritedType": 1
+                      },
+                      {
+                        "nid": 100,
+                        "strtype": "LABEL/Hidden",
+                        "strval": "False",
+                        "InheritedType": 2
                       },
                       {
                         "nid": 110,
@@ -15266,6 +15711,12 @@
                     "InheritedType": 1
                   },
                   {
+                    "nid": 100,
+                    "strtype": "BUTTON/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
+                  },
+                  {
                     "nid": 225,
                     "flags": 1048576,
                     "strtype": "OBJECT/Scrolling",
@@ -15413,12 +15864,11 @@
                     "InheritedType": 4
                   }
                 ],
-                "saved_objtypeKey": "BUTTON",
-                "tree_closed": true
+                "saved_objtypeKey": "BUTTON"
               },
               {
                 "guid": "GUID61245422-102397S6704174",
-                "deepid": 1443778602,
+                "deepid": 0,
                 "dont_export": false,
                 "locked": false,
                 "properties": [
@@ -15482,6 +15932,12 @@
                     "flags": 1048576,
                     "strtype": "OBJECT/Flags",
                     "InheritedType": 1
+                  },
+                  {
+                    "nid": 100,
+                    "strtype": "LABEL/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
                   },
                   {
                     "nid": 110,
@@ -15593,11 +16049,11 @@
               },
               {
                 "guid": "GUID47813024-102399S6714174",
-                "deepid": -1207674446,
+                "deepid": 0,
                 "children": [
                   {
                     "guid": "GUID43708926-102398S6704174",
-                    "deepid": 1444694991,
+                    "deepid": 0,
                     "dont_export": false,
                     "locked": false,
                     "properties": [
@@ -15661,6 +16117,12 @@
                         "flags": 1048576,
                         "strtype": "OBJECT/Flags",
                         "InheritedType": 1
+                      },
+                      {
+                        "nid": 100,
+                        "strtype": "LABEL/Hidden",
+                        "strval": "False",
+                        "InheritedType": 2
                       },
                       {
                         "nid": 110,
@@ -15830,6 +16292,12 @@
                     "InheritedType": 1
                   },
                   {
+                    "nid": 100,
+                    "strtype": "BUTTON/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
+                  },
+                  {
                     "nid": 225,
                     "flags": 1048576,
                     "strtype": "OBJECT/Scrolling",
@@ -15977,12 +16445,11 @@
                     "InheritedType": 4
                   }
                 ],
-                "saved_objtypeKey": "BUTTON",
-                "tree_closed": true
+                "saved_objtypeKey": "BUTTON"
               },
               {
                 "guid": "GUID99263159-102401S6714174",
-                "deepid": 757499282,
+                "deepid": 0,
                 "dont_export": false,
                 "locked": false,
                 "properties": [
@@ -16046,6 +16513,12 @@
                     "flags": 1048576,
                     "strtype": "OBJECT/Flags",
                     "InheritedType": 1
+                  },
+                  {
+                    "nid": 100,
+                    "strtype": "LABEL/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
                   },
                   {
                     "nid": 110,
@@ -16151,7 +16624,7 @@
               },
               {
                 "guid": "GUID77612426-102361S6474174",
-                "deepid": -741314296,
+                "deepid": 0,
                 "dont_export": false,
                 "locked": false,
                 "properties": [
@@ -16215,6 +16688,12 @@
                     "flags": 1048576,
                     "strtype": "OBJECT/Flags",
                     "InheritedType": 1
+                  },
+                  {
+                    "nid": 100,
+                    "strtype": "LABEL/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
                   },
                   {
                     "nid": 110,
@@ -16384,6 +16863,12 @@
                 "InheritedType": 1
               },
               {
+                "nid": 100,
+                "strtype": "CONTAINER/Hidden",
+                "strval": "False",
+                "InheritedType": 2
+              },
+              {
                 "nid": 110,
                 "strtype": "OBJECT/Clickable",
                 "strval": "False",
@@ -16452,15 +16937,15 @@
           },
           {
             "guid": "GUID89667393-102410S4634174",
-            "deepid": -2000868914,
+            "deepid": 0,
             "children": [
               {
                 "guid": "GUID76590406-102404S4624174",
-                "deepid": -1207674446,
+                "deepid": 0,
                 "children": [
                   {
                     "guid": "GUID39272961-102403S4624174",
-                    "deepid": 1444694991,
+                    "deepid": 0,
                     "dont_export": false,
                     "locked": false,
                     "properties": [
@@ -16524,6 +17009,12 @@
                         "flags": 1048576,
                         "strtype": "OBJECT/Flags",
                         "InheritedType": 1
+                      },
+                      {
+                        "nid": 100,
+                        "strtype": "LABEL/Hidden",
+                        "strval": "False",
+                        "InheritedType": 2
                       },
                       {
                         "nid": 110,
@@ -16693,6 +17184,12 @@
                     "InheritedType": 1
                   },
                   {
+                    "nid": 100,
+                    "strtype": "BUTTON/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
+                  },
+                  {
                     "nid": 225,
                     "flags": 1048576,
                     "strtype": "OBJECT/Scrolling",
@@ -16840,12 +17337,11 @@
                     "InheritedType": 4
                   }
                 ],
-                "saved_objtypeKey": "BUTTON",
-                "tree_closed": true
+                "saved_objtypeKey": "BUTTON"
               },
               {
                 "guid": "GUID40695678-102405S4624174",
-                "deepid": 1443778602,
+                "deepid": 0,
                 "dont_export": false,
                 "locked": false,
                 "properties": [
@@ -16909,6 +17405,12 @@
                     "flags": 1048576,
                     "strtype": "OBJECT/Flags",
                     "InheritedType": 1
+                  },
+                  {
+                    "nid": 100,
+                    "strtype": "LABEL/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
                   },
                   {
                     "nid": 110,
@@ -17020,11 +17522,11 @@
               },
               {
                 "guid": "GUID12362584-102407S4634174",
-                "deepid": -1207674446,
+                "deepid": 0,
                 "children": [
                   {
                     "guid": "GUID25631398-102406S4624174",
-                    "deepid": 1444694991,
+                    "deepid": 0,
                     "dont_export": false,
                     "locked": false,
                     "properties": [
@@ -17088,6 +17590,12 @@
                         "flags": 1048576,
                         "strtype": "OBJECT/Flags",
                         "InheritedType": 1
+                      },
+                      {
+                        "nid": 100,
+                        "strtype": "LABEL/Hidden",
+                        "strval": "False",
+                        "InheritedType": 2
                       },
                       {
                         "nid": 110,
@@ -17257,6 +17765,12 @@
                     "InheritedType": 1
                   },
                   {
+                    "nid": 100,
+                    "strtype": "BUTTON/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
+                  },
+                  {
                     "nid": 225,
                     "flags": 1048576,
                     "strtype": "OBJECT/Scrolling",
@@ -17404,12 +17918,11 @@
                     "InheritedType": 4
                   }
                 ],
-                "saved_objtypeKey": "BUTTON",
-                "tree_closed": true
+                "saved_objtypeKey": "BUTTON"
               },
               {
                 "guid": "GUID89896104-102408S4634174",
-                "deepid": 757499282,
+                "deepid": 0,
                 "dont_export": false,
                 "locked": false,
                 "properties": [
@@ -17473,6 +17986,12 @@
                     "flags": 1048576,
                     "strtype": "OBJECT/Flags",
                     "InheritedType": 1
+                  },
+                  {
+                    "nid": 100,
+                    "strtype": "LABEL/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
                   },
                   {
                     "nid": 110,
@@ -17578,7 +18097,7 @@
               },
               {
                 "guid": "GUID71327764-102362S6234174",
-                "deepid": -741314296,
+                "deepid": 0,
                 "dont_export": false,
                 "locked": false,
                 "properties": [
@@ -17642,6 +18161,12 @@
                     "flags": 1048576,
                     "strtype": "OBJECT/Flags",
                     "InheritedType": 1
+                  },
+                  {
+                    "nid": 100,
+                    "strtype": "LABEL/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
                   },
                   {
                     "nid": 110,
@@ -17811,6 +18336,12 @@
                 "InheritedType": 1
               },
               {
+                "nid": 100,
+                "strtype": "CONTAINER/Hidden",
+                "strval": "False",
+                "InheritedType": 2
+              },
+              {
                 "nid": 110,
                 "strtype": "OBJECT/Clickable",
                 "strval": "False",
@@ -17879,15 +18410,15 @@
           },
           {
             "guid": "GUID40879170-102419S1654174",
-            "deepid": -2000868914,
+            "deepid": 0,
             "children": [
               {
                 "guid": "GUID79746194-102413S1644174",
-                "deepid": -1207674446,
+                "deepid": 0,
                 "children": [
                   {
                     "guid": "GUID65601492-102412S1644174",
-                    "deepid": 1444694991,
+                    "deepid": 0,
                     "dont_export": false,
                     "locked": false,
                     "properties": [
@@ -17951,6 +18482,12 @@
                         "flags": 1048576,
                         "strtype": "OBJECT/Flags",
                         "InheritedType": 1
+                      },
+                      {
+                        "nid": 100,
+                        "strtype": "LABEL/Hidden",
+                        "strval": "False",
+                        "InheritedType": 2
                       },
                       {
                         "nid": 110,
@@ -18120,6 +18657,12 @@
                     "InheritedType": 1
                   },
                   {
+                    "nid": 100,
+                    "strtype": "BUTTON/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
+                  },
+                  {
                     "nid": 225,
                     "flags": 1048576,
                     "strtype": "OBJECT/Scrolling",
@@ -18267,12 +18810,11 @@
                     "InheritedType": 4
                   }
                 ],
-                "saved_objtypeKey": "BUTTON",
-                "tree_closed": true
+                "saved_objtypeKey": "BUTTON"
               },
               {
                 "guid": "GUID84333701-102414S1644174",
-                "deepid": 1443778602,
+                "deepid": 0,
                 "dont_export": false,
                 "locked": false,
                 "properties": [
@@ -18336,6 +18878,12 @@
                     "flags": 1048576,
                     "strtype": "OBJECT/Flags",
                     "InheritedType": 1
+                  },
+                  {
+                    "nid": 100,
+                    "strtype": "LABEL/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
                   },
                   {
                     "nid": 110,
@@ -18447,11 +18995,11 @@
               },
               {
                 "guid": "GUID67014318-102416S1644174",
-                "deepid": -1207674446,
+                "deepid": 0,
                 "children": [
                   {
                     "guid": "GUID12676246-102415S1644174",
-                    "deepid": 1444694991,
+                    "deepid": 0,
                     "dont_export": false,
                     "locked": false,
                     "properties": [
@@ -18515,6 +19063,12 @@
                         "flags": 1048576,
                         "strtype": "OBJECT/Flags",
                         "InheritedType": 1
+                      },
+                      {
+                        "nid": 100,
+                        "strtype": "LABEL/Hidden",
+                        "strval": "False",
+                        "InheritedType": 2
                       },
                       {
                         "nid": 110,
@@ -18684,6 +19238,12 @@
                     "InheritedType": 1
                   },
                   {
+                    "nid": 100,
+                    "strtype": "BUTTON/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
+                  },
+                  {
                     "nid": 225,
                     "flags": 1048576,
                     "strtype": "OBJECT/Scrolling",
@@ -18831,12 +19391,11 @@
                     "InheritedType": 4
                   }
                 ],
-                "saved_objtypeKey": "BUTTON",
-                "tree_closed": true
+                "saved_objtypeKey": "BUTTON"
               },
               {
                 "guid": "GUID58200613-102417S1654174",
-                "deepid": 757499282,
+                "deepid": 0,
                 "dont_export": false,
                 "locked": false,
                 "properties": [
@@ -18900,6 +19459,12 @@
                     "flags": 1048576,
                     "strtype": "OBJECT/Flags",
                     "InheritedType": 1
+                  },
+                  {
+                    "nid": 100,
+                    "strtype": "LABEL/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
                   },
                   {
                     "nid": 110,
@@ -19005,7 +19570,7 @@
               },
               {
                 "guid": "GUID53170692-102363S6084174",
-                "deepid": -741314296,
+                "deepid": 0,
                 "dont_export": false,
                 "locked": false,
                 "properties": [
@@ -19069,6 +19634,12 @@
                     "flags": 1048576,
                     "strtype": "OBJECT/Flags",
                     "InheritedType": 1
+                  },
+                  {
+                    "nid": 100,
+                    "strtype": "LABEL/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
                   },
                   {
                     "nid": 110,
@@ -19238,6 +19809,12 @@
                 "InheritedType": 1
               },
               {
+                "nid": 100,
+                "strtype": "CONTAINER/Hidden",
+                "strval": "False",
+                "InheritedType": 2
+              },
+              {
                 "nid": 110,
                 "strtype": "OBJECT/Clickable",
                 "strval": "False",
@@ -19306,15 +19883,15 @@
           },
           {
             "guid": "GUID85899534-102427S4544174",
-            "deepid": -2000868914,
+            "deepid": 0,
             "children": [
               {
                 "guid": "GUID47366110-102421S4534174",
-                "deepid": -1207674446,
+                "deepid": 0,
                 "children": [
                   {
                     "guid": "GUID93634502-102420S4534174",
-                    "deepid": 1444694991,
+                    "deepid": 0,
                     "dont_export": false,
                     "locked": false,
                     "properties": [
@@ -19378,6 +19955,12 @@
                         "flags": 1048576,
                         "strtype": "OBJECT/Flags",
                         "InheritedType": 1
+                      },
+                      {
+                        "nid": 100,
+                        "strtype": "LABEL/Hidden",
+                        "strval": "False",
+                        "InheritedType": 2
                       },
                       {
                         "nid": 110,
@@ -19547,6 +20130,12 @@
                     "InheritedType": 1
                   },
                   {
+                    "nid": 100,
+                    "strtype": "BUTTON/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
+                  },
+                  {
                     "nid": 225,
                     "flags": 1048576,
                     "strtype": "OBJECT/Scrolling",
@@ -19694,12 +20283,11 @@
                     "InheritedType": 4
                   }
                 ],
-                "saved_objtypeKey": "BUTTON",
-                "tree_closed": true
+                "saved_objtypeKey": "BUTTON"
               },
               {
                 "guid": "GUID70943979-102422S4534174",
-                "deepid": 1443778602,
+                "deepid": 0,
                 "dont_export": false,
                 "locked": false,
                 "properties": [
@@ -19763,6 +20351,12 @@
                     "flags": 1048576,
                     "strtype": "OBJECT/Flags",
                     "InheritedType": 1
+                  },
+                  {
+                    "nid": 100,
+                    "strtype": "LABEL/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
                   },
                   {
                     "nid": 110,
@@ -19874,11 +20468,11 @@
               },
               {
                 "guid": "GUID37514692-102424S4534174",
-                "deepid": -1207674446,
+                "deepid": 0,
                 "children": [
                   {
                     "guid": "GUID13821420-102423S4534174",
-                    "deepid": 1444694991,
+                    "deepid": 0,
                     "dont_export": false,
                     "locked": false,
                     "properties": [
@@ -19942,6 +20536,12 @@
                         "flags": 1048576,
                         "strtype": "OBJECT/Flags",
                         "InheritedType": 1
+                      },
+                      {
+                        "nid": 100,
+                        "strtype": "LABEL/Hidden",
+                        "strval": "False",
+                        "InheritedType": 2
                       },
                       {
                         "nid": 110,
@@ -20111,6 +20711,12 @@
                     "InheritedType": 1
                   },
                   {
+                    "nid": 100,
+                    "strtype": "BUTTON/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
+                  },
+                  {
                     "nid": 225,
                     "flags": 1048576,
                     "strtype": "OBJECT/Scrolling",
@@ -20258,12 +20864,11 @@
                     "InheritedType": 4
                   }
                 ],
-                "saved_objtypeKey": "BUTTON",
-                "tree_closed": true
+                "saved_objtypeKey": "BUTTON"
               },
               {
                 "guid": "GUID72139338-102425S4544174",
-                "deepid": 757499282,
+                "deepid": 0,
                 "dont_export": false,
                 "locked": false,
                 "properties": [
@@ -20327,6 +20932,12 @@
                     "flags": 1048576,
                     "strtype": "OBJECT/Flags",
                     "InheritedType": 1
+                  },
+                  {
+                    "nid": 100,
+                    "strtype": "LABEL/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
                   },
                   {
                     "nid": 110,
@@ -20432,7 +21043,7 @@
               },
               {
                 "guid": "GUID91097856-102364S8734174",
-                "deepid": -741314296,
+                "deepid": 0,
                 "dont_export": false,
                 "locked": false,
                 "properties": [
@@ -20496,6 +21107,12 @@
                     "flags": 1048576,
                     "strtype": "OBJECT/Flags",
                     "InheritedType": 1
+                  },
+                  {
+                    "nid": 100,
+                    "strtype": "LABEL/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
                   },
                   {
                     "nid": 110,
@@ -20665,6 +21282,12 @@
                 "InheritedType": 1
               },
               {
+                "nid": 100,
+                "strtype": "CONTAINER/Hidden",
+                "strval": "False",
+                "InheritedType": 2
+              },
+              {
                 "nid": 110,
                 "strtype": "OBJECT/Clickable",
                 "strval": "False",
@@ -20733,15 +21356,15 @@
           },
           {
             "guid": "GUID18945381-102435S6164174",
-            "deepid": -2000868914,
+            "deepid": 0,
             "children": [
               {
                 "guid": "GUID47376926-102429S6154174",
-                "deepid": -1207674446,
+                "deepid": 0,
                 "children": [
                   {
                     "guid": "GUID84350186-102428S6154174",
-                    "deepid": 1444694991,
+                    "deepid": 0,
                     "dont_export": false,
                     "locked": false,
                     "properties": [
@@ -20805,6 +21428,12 @@
                         "flags": 1048576,
                         "strtype": "OBJECT/Flags",
                         "InheritedType": 1
+                      },
+                      {
+                        "nid": 100,
+                        "strtype": "LABEL/Hidden",
+                        "strval": "False",
+                        "InheritedType": 2
                       },
                       {
                         "nid": 110,
@@ -20974,6 +21603,12 @@
                     "InheritedType": 1
                   },
                   {
+                    "nid": 100,
+                    "strtype": "BUTTON/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
+                  },
+                  {
                     "nid": 225,
                     "flags": 1048576,
                     "strtype": "OBJECT/Scrolling",
@@ -21121,12 +21756,11 @@
                     "InheritedType": 4
                   }
                 ],
-                "saved_objtypeKey": "BUTTON",
-                "tree_closed": true
+                "saved_objtypeKey": "BUTTON"
               },
               {
                 "guid": "GUID13464508-102430S6154174",
-                "deepid": 1443778602,
+                "deepid": 0,
                 "dont_export": false,
                 "locked": false,
                 "properties": [
@@ -21190,6 +21824,12 @@
                     "flags": 1048576,
                     "strtype": "OBJECT/Flags",
                     "InheritedType": 1
+                  },
+                  {
+                    "nid": 100,
+                    "strtype": "LABEL/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
                   },
                   {
                     "nid": 110,
@@ -21301,11 +21941,11 @@
               },
               {
                 "guid": "GUID2719032-102432S6154174",
-                "deepid": -1207674446,
+                "deepid": 0,
                 "children": [
                   {
                     "guid": "GUID7897886-102431S6154174",
-                    "deepid": 1444694991,
+                    "deepid": 0,
                     "dont_export": false,
                     "locked": false,
                     "properties": [
@@ -21369,6 +22009,12 @@
                         "flags": 1048576,
                         "strtype": "OBJECT/Flags",
                         "InheritedType": 1
+                      },
+                      {
+                        "nid": 100,
+                        "strtype": "LABEL/Hidden",
+                        "strval": "False",
+                        "InheritedType": 2
                       },
                       {
                         "nid": 110,
@@ -21538,6 +22184,12 @@
                     "InheritedType": 1
                   },
                   {
+                    "nid": 100,
+                    "strtype": "BUTTON/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
+                  },
+                  {
                     "nid": 225,
                     "flags": 1048576,
                     "strtype": "OBJECT/Scrolling",
@@ -21685,12 +22337,11 @@
                     "InheritedType": 4
                   }
                 ],
-                "saved_objtypeKey": "BUTTON",
-                "tree_closed": true
+                "saved_objtypeKey": "BUTTON"
               },
               {
                 "guid": "GUID31045413-102433S6164174",
-                "deepid": 757499282,
+                "deepid": 0,
                 "dont_export": false,
                 "locked": false,
                 "properties": [
@@ -21754,6 +22405,12 @@
                     "flags": 1048576,
                     "strtype": "OBJECT/Flags",
                     "InheritedType": 1
+                  },
+                  {
+                    "nid": 100,
+                    "strtype": "LABEL/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
                   },
                   {
                     "nid": 110,
@@ -21859,7 +22516,7 @@
               },
               {
                 "guid": "GUID24887493-102365S724174",
-                "deepid": -741314296,
+                "deepid": 0,
                 "dont_export": false,
                 "locked": false,
                 "properties": [
@@ -21923,6 +22580,12 @@
                     "flags": 1048576,
                     "strtype": "OBJECT/Flags",
                     "InheritedType": 1
+                  },
+                  {
+                    "nid": 100,
+                    "strtype": "LABEL/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
                   },
                   {
                     "nid": 110,
@@ -22092,6 +22755,12 @@
                 "InheritedType": 1
               },
               {
+                "nid": 100,
+                "strtype": "CONTAINER/Hidden",
+                "strval": "False",
+                "InheritedType": 2
+              },
+              {
                 "nid": 110,
                 "strtype": "OBJECT/Clickable",
                 "strval": "False",
@@ -22160,7 +22829,7 @@
           },
           {
             "guid": "GUID43420743-102436S5094174",
-            "deepid": 820829058,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -22224,6 +22893,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "LABEL/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 110,
@@ -22329,7 +23004,7 @@
           },
           {
             "guid": "GUID89925632-102352S1574174",
-            "deepid": 1614808400,
+            "deepid": 0,
             "dont_export": false,
             "locked": false,
             "properties": [
@@ -22367,8 +23042,8 @@
                 "flags": 17,
                 "strtype": "OBJECT/Position",
                 "intarray": [
-                  -118,
-                  196
+                  -182,
+                  137
                 ],
                 "InheritedType": 7
               },
@@ -22393,6 +23068,12 @@
                 "flags": 1048576,
                 "strtype": "OBJECT/Flags",
                 "InheritedType": 1
+              },
+              {
+                "nid": 100,
+                "strtype": "SWITCH/Hidden",
+                "strval": "False",
+                "InheritedType": 2
               },
               {
                 "nid": 225,
@@ -22498,11 +23179,11 @@
           },
           {
             "guid": "GUID53821485-102366S6934174",
-            "deepid": -131848474,
+            "deepid": 0,
             "children": [
               {
                 "guid": "GUID35286242-102438S8274174",
-                "deepid": 682057443,
+                "deepid": 0,
                 "dont_export": false,
                 "locked": false,
                 "properties": [
@@ -22566,6 +23247,12 @@
                     "flags": 1048576,
                     "strtype": "OBJECT/Flags",
                     "InheritedType": 1
+                  },
+                  {
+                    "nid": 100,
+                    "strtype": "LABEL/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
                   },
                   {
                     "nid": 110,
@@ -22735,6 +23422,12 @@
                 "InheritedType": 1
               },
               {
+                "nid": 100,
+                "strtype": "BUTTON/Hidden",
+                "strval": "False",
+                "InheritedType": 2
+              },
+              {
                 "nid": 225,
                 "flags": 1048576,
                 "strtype": "OBJECT/Scrolling",
@@ -22882,16 +23575,15 @@
                 "InheritedType": 4
               }
             ],
-            "saved_objtypeKey": "BUTTON",
-            "tree_closed": true
+            "saved_objtypeKey": "BUTTON"
           },
           {
             "guid": "GUID74103021-102441S4614174",
-            "deepid": -131848474,
+            "deepid": 0,
             "children": [
               {
                 "guid": "GUID6448880-102440S4614174",
-                "deepid": 682057443,
+                "deepid": 0,
                 "dont_export": false,
                 "locked": false,
                 "properties": [
@@ -22955,6 +23647,12 @@
                     "flags": 1048576,
                     "strtype": "OBJECT/Flags",
                     "InheritedType": 1
+                  },
+                  {
+                    "nid": 100,
+                    "strtype": "LABEL/Hidden",
+                    "strval": "False",
+                    "InheritedType": 2
                   },
                   {
                     "nid": 110,
@@ -23124,6 +23822,12 @@
                 "InheritedType": 1
               },
               {
+                "nid": 100,
+                "strtype": "BUTTON/Hidden",
+                "strval": "False",
+                "InheritedType": 2
+              },
+              {
                 "nid": 225,
                 "flags": 1048576,
                 "strtype": "OBJECT/Scrolling",
@@ -23271,13 +23975,12 @@
                 "InheritedType": 4
               }
             ],
-            "saved_objtypeKey": "BUTTON",
-            "tree_closed": true
+            "saved_objtypeKey": "BUTTON"
           }
         ],
         "isPage": true,
-        "editor_posx": 1000,
-        "editor_posy": -1000,
+        "editor_posx": 1280,
+        "editor_posy": -1280,
         "dont_export": false,
         "locked": false,
         "properties": [
@@ -23315,6 +24018,12 @@
             "flags": 1048576,
             "strtype": "OBJECT/Flags",
             "InheritedType": 1
+          },
+          {
+            "nid": 100,
+            "strtype": "SCREEN/Hidden",
+            "strval": "False",
+            "InheritedType": 2
           },
           {
             "nid": 225,
@@ -23534,15 +24243,15 @@
   "info": {
     "name": "SquareLine_Project.spj",
     "depth": 1,
-    "width": 800,
-    "height": 480,
+    "width": 1024,
+    "height": 600,
     "rotation": 0,
     "offset_x": 0,
     "offset_y": 0,
     "shape": "RECTANGLE",
     "multilang": "DISABLE",
     "description": "",
-    "board": "GIGA R1 WiFi with GIGA Display Shield - Arduino-IDE",
+    "board": "MTESPS37 - MaTouch 7-inch Parallel 1024x600 TFT with Touch - Arduino-IDE",
     "board_version": "v1.0.0",
     "editor_version": "1.5.3",
     "image": "",
@@ -23555,10 +24264,10 @@
     "theme_dark": false,
     "theme_color1": 5,
     "theme_color2": 0,
-    "uiExportFolderPath": "D:\\Users\\Desktop\\rusefi_dash5-minimal\\export",
-    "projectExportFolderPath": "D:\\Users\\Desktop\\rusefi_dash5-minimal",
+    "uiExportFolderPath": "/Users/amri/Documents/waveshare-7B/export",
+    "projectExportFolderPath": "/Users/amri/Documents/waveshare-7B",
     "custom_variable_prefix": "uic",
-    "backup_cnt": 45,
+    "backup_cnt": 48,
     "autosave_cnt": 0,
     "group_color_cnt": 1,
     "lvgl_version": "8.3.11",
@@ -23576,7 +24285,7 @@
     "naming": "Name",
     "naming_force_lowercase": false,
     "naming_add_subcomponent": false,
-    "nidcnt": 1001085,
+    "nidcnt": 1001497,
     "BitDepth": 16,
     "Name": "SquareLine_Project"
   }

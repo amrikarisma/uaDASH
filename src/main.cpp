@@ -13,10 +13,12 @@ void setup(void) {
 
 #ifdef DEBUG
   Serial.begin(115200);
-  while(!Serial) {
-    delay(10); // Wait for USB serial to be ready
-  }
-  delay(100);
+  delay(2000); // Wait longer for USB serial
+  Serial.println("");
+  Serial.println("==================================================");
+  Serial.println("uaDASH Starting up...");
+  Serial.println("Build: " __DATE__ " " __TIME__);
+  Serial.println("ESP32-S3 Free Heap: " + String(ESP.getFreeHeap()) + " bytes");
   Serial.println("Setup starting");
   Serial.flush();
 #endif
@@ -55,9 +57,24 @@ void setup(void) {
   indev_drv.type = LV_INDEV_TYPE_POINTER;
   indev_drv.read_cb = &touchpad_read;
   lv_indev_drv_register(&indev_drv);
-
+#ifdef ECU_SPEEDUINO
+  // Initialize Speeduino ECU communication
+  speeduinoECU.begin(115200);
+#ifdef DEBUG
+  Serial.println("Speeduino ECU initialized");
+#endif
+#endif
   // Crate task get data and updater
+#ifdef ECU_SPEEDUINO
+  xTaskCreatePinnedToCore(TaskSpeeduinoReceiver, "TaskSpeeduinoReceiver", 4 * 1024, NULL, 1, NULL, 0);
+#elif defined(ECU_RUSEFI)
+  xTaskCreatePinnedToCore(TaskRusEFICANReceiver, "TaskRusEFICANReceiver", 4 * 1024, NULL, 1, NULL, 0);
+#elif defined(ECU_HALTECH)
+  xTaskCreatePinnedToCore(TaskHaltechCANReceiver, "TaskHaltechCANReceiver", 4 * 1024, NULL, 1, NULL, 0);
+#else
+  // Fallback to original TaskCANReceiver if no specific ECU is defined
   xTaskCreatePinnedToCore(TaskCANReceiver, "TaskCANReceiver", 4 * 1024, NULL, 1, NULL, 0);
+#endif
   xTaskCreatePinnedToCore(TaskHeartbeat, "TaskHeartbeat", 2 * 1024, NULL, 1, NULL, 0);
 
   ui_init();

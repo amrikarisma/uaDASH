@@ -3,6 +3,64 @@
 ESP32S3_TWAI can;
 Preferences preferences;
 
+#ifdef ECU_SPEEDUINO
+SpeeduinoComm speeduinoECU;
+
+void TaskSpeeduinoReceiver(void *pvParameters) {
+    getWarningsSet();
+    changeMapWidget = true;
+    canEngineConfig = false;
+    checkEngineConfig = false; // Speeduino doesn't use CAN engine config
+
+#ifdef DEBUG
+    Serial.println("TaskSpeeduinoReceiver init");
+#endif
+
+    // Initialize Speeduino ECU communication
+    speeduinoECU.begin(115200);
+
+    // Start UI update tickers
+    static Ticker updateUiFast;
+    static Ticker updateUiMid; 
+    static Ticker updateUiSlow;
+    
+    updateUiFast.attach_ms(PERIOD_FAST_MS, fastUpdate);
+    updateUiMid.attach_ms(PERIOD_MID_MS, midUpdate);
+    updateUiSlow.attach_ms(PERIOD_SLOW_MS, slowUpdate);
+
+#ifdef DEBUG
+    Serial.println("Speeduino communication initialized, UI tickers started");
+#endif
+
+    while (1) {
+        // Update Speeduino communication
+        speeduinoECU.update();
+        
+        // Get ECU data and update myData structure
+        if (speeduinoECU.isDataAvailable()) {
+            ECUData ecuData = speeduinoECU.getData();
+            
+            if (xSemaphoreTake(dataMutex, portMAX_DELAY) == pdTRUE) {
+                myData.rpm = ecuData.rpm;
+                myData.speed = ecuData.speed;
+                myData.clt = ecuData.coolantTemp;
+                myData.iat = ecuData.intakeTemp;
+                myData.map = ecuData.map;
+                myData.Vbat = ecuData.batteryVoltage / 10.0;
+                myData.afr = ecuData.afr / 10.0;
+                myData.oilPress = ecuData.oilPressure;
+                myData.oilTemp = 85; // Placeholder - Speeduino doesn't have oil temp
+                myData.fuelPress = ecuData.fuelPressure;
+                myData.fuelLevel = ecuData.fuelLevel;
+                xSemaphoreGive(dataMutex);
+            }
+        }
+        
+        vTaskDelay(pdMS_TO_TICKS(20)); // 50Hz update rate
+    }
+}
+#endif
+
 void TaskHeartbeat(void *pvParameters)
 {
   // uint8_t data[] = { 0x66, 0x00, 0x55, 0xAA, 0x00 };

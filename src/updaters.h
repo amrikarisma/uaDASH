@@ -9,6 +9,19 @@
 #include "build_info.h"
 #include "can_common.h"
 
+#ifdef ECU_SPEEDUINO
+#include "ecu/speeduino/speeduino_comm.h"
+extern SpeeduinoComm speeduinoECU;
+#endif
+
+#ifdef ECU_RUSEFI
+#include "ecu/rusefi/rusefi_can.h"
+#endif
+
+#ifdef ECU_HALTECH
+#include "ecu/haltech/haltech_can.h"
+#endif
+
 // Updaters tikers
 #define PERIOD_FAST_MS 20
 #define PERIOD_MID_MS 200
@@ -77,6 +90,10 @@ extern "C" {
 
   void TaskCANReceiver(void *pvParameters);
   void TaskHeartbeat(void *pvParameters);
+#ifdef ECU_SPEEDUINO
+  void TaskSpeeduinoReceiver(void *pvParameters);
+#endif
+// ECU task declarations are in their respective headers
   void fastUpdate();
   void midUpdate();
   void slowUpdate();
