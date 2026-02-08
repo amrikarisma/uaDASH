@@ -9,6 +9,19 @@
 #include "build_info.h"
 #include "can_common.h"
 
+#ifdef ECU_SPEEDUINO
+//#include "ecu/speeduino/speeduino_comm.h" // Temporarily commented out
+//extern SpeeduinoComm speeduinoECU; // Temporarily commented out
+#endif
+
+#ifdef ECU_RUSEFI
+#include "ecu/rusefi/rusefi_can.h"
+#endif
+
+#ifdef ECU_HALTECH
+#include "ecu/haltech/haltech_can.h"
+#endif
+
 // Updaters tikers
 #define PERIOD_FAST_MS 20
 #define PERIOD_MID_MS 200
@@ -24,6 +37,8 @@
 #define DEF_WARN_IAT 40
 #define DEF_WARN_VBATT 12.5
 #define DEF_IS_TURBO false
+#define DEF_CAN_BUS_ENABLED true
+#define DEF_ECU_PROTOCOL 1  // 0=Speeduino, 1=Haltech, 2=RusEFI
 
 
 typedef struct struct_message {
@@ -38,6 +53,15 @@ typedef struct struct_message {
   float map;
   float oilPress;
   float fuelPress;
+  // Haltech additional variables
+  float tps;           // Throttle Position Sensor
+  int triggerError;    // Trigger error count
+  bool dfco;           // Decel Fuel Cut Off
+  bool launch;         // Launch control
+  bool airCon;         // Air conditioning
+  bool fan;            // Radiator fan
+  bool rev;            // Rev limiter
+  float adv;           // Ignition advance
   // bool mainRelay;
   // bool fuelPump;
   // bool fan1;
@@ -53,6 +77,8 @@ typedef struct warning_set {
   int fuelPress;
   bool isTurbo;
   float vBatt;
+  bool canBusEnabled;   // CAN bus on/off toggle
+  int ecuProtocol;      // 0=Speeduino Serial, 1=Haltech 1Mbit, 2=RusEFI 500Mbit
 } warning_set;
 
 typedef struct engine_set {
@@ -71,12 +97,24 @@ volatile static bool checkEngineConfig;
 
 extern ESP32S3_TWAI can;
 extern Preferences preferences;
+
+// ECU task functions with C++ linkage
+#ifdef ECU_RUSEFI
+  void TaskRusEFICANReceiver(void *pvParameters);
+#endif
+#ifdef ECU_HALTECH
+  void TaskHaltechCANReceiver(void *pvParameters);
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
   void TaskCANReceiver(void *pvParameters);
   void TaskHeartbeat(void *pvParameters);
+#ifdef ECU_SPEEDUINO
+  void TaskSpeeduinoReceiver(void *pvParameters);
+#endif
   void fastUpdate();
   void midUpdate();
   void slowUpdate();
@@ -87,6 +125,8 @@ extern "C" {
   void setDefaultWarnSet();
   void setTurbo();
   void setNA();
+  void updateProtocolSelectionVisibility();
+  void updateProtocolButtons();
   void rpmWarnSet(bool up);
   void cltWarnSet(bool up);
   void iatWarnSet(bool up);
@@ -107,6 +147,11 @@ extern "C" {
   void clearCheckBoxDisplacement();
   void clearCheckBoxTrig();
   void clearCheckBoxCamS();
+  
+  // Protocol status functions
+  int getCurrentProtocol();
+  const char* getProtocolName(int protocol);
+  bool isProtocolActive();
 
 #ifdef __cplusplus
 } /*extern "C"*/

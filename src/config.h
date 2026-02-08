@@ -22,9 +22,9 @@
 
 // ECU Communication Configuration
 // Uncomment one of the following ECU types:
-#define ECU_RUSEFI              // RusEFI ECU via CAN bus
+// #define ECU_RUSEFI              // RusEFI ECU via CAN bus
 // #define ECU_SPEEDUINO           // Speeduino ECU via Serial
-// #define ECU_HALTECH             // Haltech ECU via CAN bus
+#define ECU_HALTECH             // Haltech ECU via CAN bus
 
 // Speeduino Serial Communication Pins
 // GPIO17/18 are used by Waveshare LCD display, so use alternative pins

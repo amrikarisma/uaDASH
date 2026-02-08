@@ -36,8 +36,42 @@ void setup(void) {
   indev_drv.read_cb = &touchpad_read;
   lv_indev_drv_register(&indev_drv);
 
-  // Crate task get data and updater
-  xTaskCreatePinnedToCore(TaskCANReceiver, "TaskCANReceiver", 4 * 1024, NULL, 1, NULL, 0);
+  // Load warning settings first to determine ECU configuration
+  getWarningsSet();
+  
+  // Initialize ECU communication based on runtime settings
+  if (!warningSet.canBusEnabled) {
+    // Serial Speeduino mode
+#ifdef ECU_SPEEDUINO
+    //speeduinoECU.begin(115200); // Temporarily commented out
+#ifdef DEBUG
+    Serial.println("Speeduino ECU initialized (Serial mode)");
+#endif
+    xTaskCreatePinnedToCore(TaskSpeeduinoReceiver, "TaskSpeeduinoReceiver", 4 * 1024, NULL, 1, NULL, 0);
+#endif
+  } else {
+    // CAN Bus mode - choose protocol based on setting
+    if (warningSet.ecuProtocol == 1) {
+      // Haltech 1Mbit
+#ifdef DEBUG
+      Serial.println("Starting Haltech CAN Task (1Mbit)");
+#endif
+      xTaskCreatePinnedToCore(TaskHaltechCANReceiver, "TaskHaltechCANReceiver", 4 * 1024, NULL, 1, NULL, 0);
+    } else if (warningSet.ecuProtocol == 2) {
+      // RusEFI 500Mbit  
+#ifdef DEBUG
+      Serial.println("Starting RusEFI CAN Task (500Mbit)");
+#endif
+      xTaskCreatePinnedToCore(TaskRusEFICANReceiver, "TaskRusEFICANReceiver", 4 * 1024, NULL, 1, NULL, 0);
+    } else {
+      // Default fallback to Haltech
+#ifdef DEBUG
+      Serial.println("Starting Haltech CAN Task (default)");
+#endif
+      xTaskCreatePinnedToCore(TaskHaltechCANReceiver, "TaskHaltechCANReceiver", 4 * 1024, NULL, 1, NULL, 0);
+    }
+  }
+  
   xTaskCreatePinnedToCore(TaskHeartbeat, "TaskHeartbeat", 2 * 1024, NULL, 1, NULL, 0);
 
   ui_init();

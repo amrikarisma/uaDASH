@@ -51,6 +51,15 @@ typedef struct struct_message {
   float map;
   float oilPress;
   float fuelPress;
+  // Haltech additional variables
+  float tps;           // Throttle Position Sensor
+  int triggerError;    // Trigger error count
+  bool dfco;           // Decel Fuel Cut Off
+  bool launch;         // Launch control
+  bool airCon;         // Air conditioning
+  bool fan;            // Radiator fan
+  bool rev;            // Rev limiter
+  float adv;           // Ignition advance
   // bool mainRelay;
   // bool fuelPump;
   // bool fan1;

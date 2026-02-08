@@ -22,7 +22,7 @@
 #error "Please choose LCD type in config.h"
 #endif
 
-#define CAN_BAUDRATE    TWAI_TIMING_CONFIG_1MBITS()
+#define CAN_BAUDRATE    TWAI_TIMING_CONFIG_500KBITS()
 
 #define CAN_FILTER_CODE 0x20000000U << 3
 #define CAN_FILTER_MASK 0x007FFFFFU << 3

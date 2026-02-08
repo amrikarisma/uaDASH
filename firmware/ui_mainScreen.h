@@ -79,6 +79,9 @@ extern lv_obj_t * ui_LabelFuelP5;
 extern lv_obj_t * ui_LabelFuelLevelF;
 extern lv_obj_t * ui_LabelFuelLevelH;
 extern lv_obj_t * ui_LabelFuelLevelE;
+// Protocol status UI elements
+extern lv_obj_t * ui_protocolLabel;
+extern lv_obj_t * ui_protocolVal;
 // CUSTOM VARIABLES
 
 #ifdef __cplusplus

@@ -177,6 +177,47 @@ void setIsNaturalA(lv_event_t *e) {
   setNA();
 }
 
+void setCanBusEnabled(lv_event_t *e) {
+  lv_obj_t * target = lv_event_get_target(e);
+  
+  if(lv_obj_has_state(target, LV_STATE_CHECKED)) {
+    // CAN bus ON
+    warningSet.canBusEnabled = true;
+  } else {
+    // CAN bus OFF (Serial Speeduino mode)
+    warningSet.canBusEnabled = false;
+    warningSet.ecuProtocol = 0; // Set to Speeduino Serial mode
+  }
+  
+  // Update UI visibility
+  updateProtocolSelectionVisibility();
+  updateProtocolButtons();
+  
+#ifdef DEBUG
+  Serial.printf("CAN Bus toggled: %s\n", warningSet.canBusEnabled ? "ON" : "OFF");
+#endif
+}
+
+void setHaltechProtocol(lv_event_t *e) {
+  if (warningSet.canBusEnabled) {
+    warningSet.ecuProtocol = 1; // Haltech
+    updateProtocolButtons();
+#ifdef DEBUG
+    Serial.println("ECU Protocol set to: Haltech 1Mbit");
+#endif
+  }
+}
+
+void setRusEFIProtocol(lv_event_t *e) {
+  if (warningSet.canBusEnabled) {
+    warningSet.ecuProtocol = 2; // RusEFI
+    updateProtocolButtons();
+#ifdef DEBUG
+    Serial.println("ECU Protocol set to: RusEFI 500Mbit");
+#endif
+  }
+}
+
 void saveWarnSet(lv_event_t *e) {
   updateWarningsSet();
 }

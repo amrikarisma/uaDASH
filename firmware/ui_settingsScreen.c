@@ -5,6 +5,27 @@
 
 #include "ui.h"
 
+// Forward declarations for types and functions used in this file
+typedef struct warning_set {
+  int rpm;
+  int clt;
+  int iat;
+  int oilTemp;
+  int oilPress;
+  int fuelPress;
+  bool isTurbo;
+  float vBatt;
+  bool canBusEnabled;   // CAN bus on/off toggle
+  int ecuProtocol;      // 0=Speeduino Serial, 1=Haltech 1Mbit, 2=RusEFI 500Mbit
+} warning_set;
+
+// External reference to global variable
+extern volatile warning_set warningSet;
+
+// Function declarations
+void updateProtocolButtonColors();
+void initializeSettingsUI();
+
 lv_obj_t * ui_settingsScreen = NULL;
 lv_obj_t * ui_labelSettingsScreen = NULL;
 lv_obj_t * ui_rpmWarnContainer = NULL;
@@ -65,6 +86,14 @@ lv_obj_t * ui_Label28 = NULL;
 lv_obj_t * ui_vBattWarningLabel = NULL;
 lv_obj_t * ui_turboMapLabel = NULL;
 lv_obj_t * ui_turboSwitch = NULL;
+// CAN Bus Settings UI elements - placeholders
+lv_obj_t * ui_canBusLabel = NULL;
+lv_obj_t * ui_canBusSwitch = NULL;
+lv_obj_t * ui_ecuProtocolLabel = NULL;  
+lv_obj_t * ui_haltechProtocolButton = NULL;
+lv_obj_t * ui_haltechProtocolLabel = NULL;
+lv_obj_t * ui_rusefiProtocolButton = NULL;
+lv_obj_t * ui_rusefiProtocolLabel = NULL;
 lv_obj_t * ui_saveButton = NULL;
 lv_obj_t * ui_Label29 = NULL;
 lv_obj_t * ui_defaultWarnSettingsButton = NULL;
@@ -78,8 +107,42 @@ void ui_event_settingsScreen(lv_event_t * e)
 
     if(event_code == LV_EVENT_GESTURE &&  lv_indev_get_gesture_dir(lv_indev_get_act()) == LV_DIR_LEFT) {
         lv_indev_wait_release(lv_indev_get_act());
+        // Auto-save settings before leaving screen
+        saveWarnSet(NULL);
         _ui_screen_change(&ui_mainScreen, LV_SCR_LOAD_ANIM_MOVE_LEFT, 500, 0, &ui_mainScreen_screen_init);
         _ui_screen_delete(&ui_settingsScreen);
+    }
+}
+
+// CAN Bus event handlers 
+void ui_event_canBusSwitch(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+
+    if(event_code == LV_EVENT_VALUE_CHANGED) {
+        setCanBusEnabled(e);
+        updateProtocolButtonColors();
+    }
+}
+
+void ui_event_haltechProtocolButton(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+
+    if(event_code == LV_EVENT_CLICKED) {
+        setHaltechProtocol(e);
+        updateProtocolButtonColors();
+    }
+}
+
+void ui_event_rusefiProtocolButton(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+
+    if(event_code == LV_EVENT_CLICKED) {
+        setRusEFIProtocol(e);
+        updateProtocolButtonColors();
     }
 }
 
@@ -838,7 +901,7 @@ void ui_settingsScreen_screen_init(void)
     lv_obj_set_width(ui_turboMapLabel, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_turboMapLabel, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_x(ui_turboMapLabel, 80);
-    lv_obj_set_y(ui_turboMapLabel, 427);
+    lv_obj_set_y(ui_turboMapLabel, 380);
     lv_label_set_text(ui_turboMapLabel, "map turbo");
     lv_obj_set_style_text_color(ui_turboMapLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_turboMapLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -848,7 +911,7 @@ void ui_settingsScreen_screen_init(void)
     lv_obj_set_width(ui_turboSwitch, 50);
     lv_obj_set_height(ui_turboSwitch, 25);
     lv_obj_set_x(ui_turboSwitch, -118);
-    lv_obj_set_y(ui_turboSwitch, 196);
+    lv_obj_set_y(ui_turboSwitch, 150);
     lv_obj_set_align(ui_turboSwitch, LV_ALIGN_CENTER);
 
     lv_obj_set_style_bg_color(ui_turboSwitch, lv_color_hex(0xE0FF00), LV_PART_INDICATOR | LV_STATE_CHECKED);
@@ -856,6 +919,81 @@ void ui_settingsScreen_screen_init(void)
 
     lv_obj_set_style_bg_color(ui_turboSwitch, lv_color_hex(0x313131), LV_PART_KNOB | LV_STATE_CHECKED);
     lv_obj_set_style_bg_opa(ui_turboSwitch, 255, LV_PART_KNOB | LV_STATE_CHECKED);
+
+    // CAN Bus Settings UI elements
+    ui_canBusLabel = lv_label_create(ui_settingsScreen);
+    lv_obj_set_width(ui_canBusLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_canBusLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_canBusLabel, 80);
+    lv_obj_set_y(ui_canBusLabel, 410);
+    lv_label_set_text(ui_canBusLabel, "can bus");
+    lv_obj_set_style_text_color(ui_canBusLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_canBusLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_canBusLabel, &ui_font_FontLabel, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_canBusSwitch = lv_switch_create(ui_settingsScreen);
+    lv_obj_set_width(ui_canBusSwitch, 50);
+    lv_obj_set_height(ui_canBusSwitch, 25);
+    lv_obj_set_x(ui_canBusSwitch, -118);
+    lv_obj_set_y(ui_canBusSwitch, 180);
+    lv_obj_set_align(ui_canBusSwitch, LV_ALIGN_CENTER);
+
+    lv_obj_set_style_bg_color(ui_canBusSwitch, lv_color_hex(0xE0FF00), LV_PART_INDICATOR | LV_STATE_CHECKED);
+    lv_obj_set_style_bg_opa(ui_canBusSwitch, 255, LV_PART_INDICATOR | LV_STATE_CHECKED);
+
+    lv_obj_set_style_bg_color(ui_canBusSwitch, lv_color_hex(0x313131), LV_PART_KNOB | LV_STATE_CHECKED);
+    lv_obj_set_style_bg_opa(ui_canBusSwitch, 255, LV_PART_KNOB | LV_STATE_CHECKED);
+
+    // ECU Protocol Selection
+    ui_ecuProtocolLabel = lv_label_create(ui_settingsScreen);
+    lv_obj_set_width(ui_ecuProtocolLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_ecuProtocolLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_ecuProtocolLabel, 80);
+    lv_obj_set_y(ui_ecuProtocolLabel, 440);
+    lv_label_set_text(ui_ecuProtocolLabel, "protocol");
+    lv_obj_set_style_text_color(ui_ecuProtocolLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_ecuProtocolLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_ecuProtocolLabel, &ui_font_FontLabel, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_haltechProtocolButton = lv_btn_create(ui_settingsScreen);
+    lv_obj_set_width(ui_haltechProtocolButton, 120);
+    lv_obj_set_height(ui_haltechProtocolButton, 35);
+    lv_obj_set_x(ui_haltechProtocolButton, 200);
+    lv_obj_set_y(ui_haltechProtocolButton, 435);
+    lv_obj_add_flag(ui_haltechProtocolButton, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_clear_flag(ui_haltechProtocolButton, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_radius(ui_haltechProtocolButton, 7, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_haltechProtocolButton, lv_color_hex(0x808080), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_haltechProtocolButton, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_haltechProtocolLabel = lv_label_create(ui_haltechProtocolButton);
+    lv_obj_set_width(ui_haltechProtocolLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_haltechProtocolLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_haltechProtocolLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_haltechProtocolLabel, "HALTECH");
+    lv_obj_set_style_text_color(ui_haltechProtocolLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_haltechProtocolLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_haltechProtocolLabel, &ui_font_FontLabel, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_rusefiProtocolButton = lv_btn_create(ui_settingsScreen);
+    lv_obj_set_width(ui_rusefiProtocolButton, 120);
+    lv_obj_set_height(ui_rusefiProtocolButton, 35);
+    lv_obj_set_x(ui_rusefiProtocolButton, 340);
+    lv_obj_set_y(ui_rusefiProtocolButton, 435);
+    lv_obj_add_flag(ui_rusefiProtocolButton, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_clear_flag(ui_rusefiProtocolButton, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_radius(ui_rusefiProtocolButton, 7, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_rusefiProtocolButton, lv_color_hex(0x808080), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_rusefiProtocolButton, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_rusefiProtocolLabel = lv_label_create(ui_rusefiProtocolButton);
+    lv_obj_set_width(ui_rusefiProtocolLabel, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_rusefiProtocolLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_rusefiProtocolLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_rusefiProtocolLabel, "RUSEFI");
+    lv_obj_set_style_text_color(ui_rusefiProtocolLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_rusefiProtocolLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_rusefiProtocolLabel, &ui_font_FontLabel, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_saveButton = lv_btn_create(ui_settingsScreen);
     lv_obj_set_width(ui_saveButton, 139);
@@ -943,6 +1081,12 @@ void ui_settingsScreen_screen_init(void)
     lv_obj_add_event_cb(ui_defaultWarnSettingsButton, ui_event_defaultWarnSettingsButton, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_settingsScreen, ui_event_settingsScreen, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_turboSwitch, ui_event_turboSwitch, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_canBusSwitch, ui_event_canBusSwitch, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_haltechProtocolButton, ui_event_haltechProtocolButton, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_rusefiProtocolButton, ui_event_rusefiProtocolButton, LV_EVENT_ALL, NULL);
+    
+    // Initialize UI with saved settings data
+    initializeSettingsUI();
 }
 
 void ui_settingsScreen_screen_destroy(void)
@@ -1010,10 +1154,54 @@ void ui_settingsScreen_screen_destroy(void)
     ui_vBattWarningLabel = NULL;
     ui_turboMapLabel = NULL;
     ui_turboSwitch = NULL;
+    ui_canBusLabel = NULL;
+    ui_canBusSwitch = NULL;
+    ui_ecuProtocolLabel = NULL;
+    ui_haltechProtocolButton = NULL;
+    ui_haltechProtocolLabel = NULL;
+    ui_rusefiProtocolButton = NULL;
+    ui_rusefiProtocolLabel = NULL;
     ui_saveButton = NULL;
     ui_Label29 = NULL;
     ui_defaultWarnSettingsButton = NULL;
     ui_Label30 = NULL;
     ui_FWLabel = NULL;
     ui_FWValLabel = NULL;
+}
+
+// Function to update protocol button colors based on active protocol
+void updateProtocolButtonColors() {
+    // warningSet is already declared as extern at top of file
+    
+    if(!ui_haltechProtocolButton || !ui_rusefiProtocolButton) return;
+    
+    // Default both buttons to grey (inactive)
+    lv_obj_set_style_bg_color(ui_haltechProtocolButton, lv_color_hex(0x808080), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_rusefiProtocolButton, lv_color_hex(0x808080), LV_PART_MAIN | LV_STATE_DEFAULT);
+    
+    // Set active protocol to green
+    if(warningSet.canBusEnabled) {
+        if(warningSet.ecuProtocol == 1) { // Haltech
+            lv_obj_set_style_bg_color(ui_haltechProtocolButton, lv_color_hex(0x32A41B), LV_PART_MAIN | LV_STATE_DEFAULT);
+        } else if(warningSet.ecuProtocol == 2) { // RusEFI
+            lv_obj_set_style_bg_color(ui_rusefiProtocolButton, lv_color_hex(0x32A41B), LV_PART_MAIN | LV_STATE_DEFAULT);
+        }
+    }
+}
+
+// Function to initialize UI with saved data
+void initializeSettingsUI() {
+    // warningSet is already declared as extern at top of file
+    
+    if(!ui_canBusSwitch) return;
+    
+    // Set CAN bus switch state
+    if(warningSet.canBusEnabled) {
+        lv_obj_add_state(ui_canBusSwitch, LV_STATE_CHECKED);
+    } else {
+        lv_obj_clear_state(ui_canBusSwitch, LV_STATE_CHECKED);
+    }
+    
+    // Update protocol button colors
+    updateProtocolButtonColors();
 }

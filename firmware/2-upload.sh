@@ -3,7 +3,7 @@
 # Change to the firmware directory where this script is located
 cd "$(dirname "$0")"
 
-esptool.py --chip esp32s3 --baud 115200 --before default_reset --after hard_reset write_flash -z --flash_mode keep --flash_freq keep --flash_size keep 0x0 "./artifacts/firmware.ino.bootloader.bin" 0x8000 "./artifacts/firmware.ino.partitions.bin" 0xe000 "../release/boot_app0.bin" 0x10000 "./artifacts/firmware.ino.bin"
+esptool --chip esp32s3 --baud 115200 --before default-reset --after hard-reset write-flash -z --flash-mode keep --flash-freq keep --flash-size keep 0x0 "./artifacts/firmware.ino.bootloader.bin" 0x8000 "./artifacts/firmware.ino.partitions.bin" 0xe000 "../release/boot_app0.bin" 0x10000 "./artifacts/firmware.ino.bin"
 
 read -p "Press any key to continue..."
 

@@ -89,6 +89,18 @@ extern lv_obj_t * ui_vBattWarningLabel;
 extern lv_obj_t * ui_turboMapLabel;
 extern void ui_event_turboSwitch(lv_event_t * e);
 extern lv_obj_t * ui_turboSwitch;
+// CAN Bus Settings
+extern lv_obj_t * ui_canBusLabel;
+extern void ui_event_canBusSwitch(lv_event_t * e);
+extern lv_obj_t * ui_canBusSwitch;
+// ECU Protocol Selection (only visible when CAN Bus is enabled)
+extern lv_obj_t * ui_ecuProtocolLabel;
+extern void ui_event_haltechProtocolButton(lv_event_t * e);
+extern lv_obj_t * ui_haltechProtocolButton;
+extern lv_obj_t * ui_haltechProtocolLabel;
+extern void ui_event_rusefiProtocolButton(lv_event_t * e);
+extern lv_obj_t * ui_rusefiProtocolButton;
+extern lv_obj_t * ui_rusefiProtocolLabel;
 extern void ui_event_saveButton(lv_event_t * e);
 extern lv_obj_t * ui_saveButton;
 extern lv_obj_t * ui_Label29;
