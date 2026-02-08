@@ -93,6 +93,7 @@ extern engine_set engineConfig;
 extern bool changeMapWidget;
 extern bool canEngineConfig;
 extern bool checkEngineConfig;
+extern bool uiUpdatesSuspended; // Global flag to suspend UI updates during transitions
 
 extern ESP32S3_TWAI can;
 extern Preferences preferences;
@@ -121,11 +122,18 @@ extern "C" {
   void getWarningsSet();
   void updateWarningsSet();
   void preInitWarnScreen(bool def = false);
+  void validateWarningSettings(); // New function for setting validation
   void setDefaultWarnSet();
   void setTurbo();
   void setNA();
   void updateProtocolSelectionVisibility();
   void updateProtocolButtons();
+  void stopAllUIUpdates(); // Stop all UI ticker updates safely
+  void resumeUIUpdates(); // Resume UI ticker updates
+  void processDeferredProtocolChange(); // Process protocol changes deferred during screen transitions
+  
+  // External UI function declarations
+  extern void initializeSettingsUI(); // Initialize settings screen UI
   
   // Protocol selection functions
   void setSpeeduinoProtocol(lv_event_t *e);

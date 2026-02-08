@@ -41,26 +41,15 @@ bool ESP32S3_TWAI::init(gpio_num_t txPin, gpio_num_t rxPin,
   esp_err_t err = twai_driver_install(&g_config, &timing, &f_config);
   if (err != ESP_OK)
   {
-#ifdef DEBUG
-    Serial.printf("Failed to install TWAI driver: 0x%X\n", err);
-    Serial.printf("TX: %d, RX: %d\n", txPin, rxPin);
-#endif
     return false;
   }
 
   err = twai_start();
   if (err != ESP_OK)
   {
-#ifdef DEBUG
-    Serial.println("Failed to start TWAI controller");
-#endif
     twai_driver_uninstall();
     return false;
   }
-
-#ifdef DEBUG
-  Serial.printf("[TWAI] ✅ Initialized successfully - TX: %d, RX: %d\n", txPin, rxPin);
-#endif
 
   _initialized = true;
   return true;
@@ -72,9 +61,6 @@ bool ESP32S3_TWAI::alertConfigure(uint32_t alerts)
   // TWAI_ALERT_RX_DATA | TWAI_ALERT_ERR_PASS | TWAI_ALERT_BUS_ERROR | TWAI_ALERT_RX_QUEUE_FULL;
   if (twai_reconfigure_alerts(alerts, NULL) != ESP_OK)
   {
-#ifdef DEBUG
-    Serial.println("Failed to configure alerts");
-#endif
     return false;
   }
   return true;
@@ -92,9 +78,6 @@ bool ESP32S3_TWAI::getAlerts()
   if (alerts_triggered & (TWAI_ALERT_BUS_ERROR | TWAI_ALERT_BUS_OFF))
   {
     close();
-#ifdef DEBUG
-    Serial.println("ESP32S3_TWAI::getAlerts : TWAI_ALERT_BUS_ERROR");
-#endif
     init();
     alertConfigure(TWAI_ALERT_ALL);
   }

@@ -27,7 +27,13 @@ void setNA_C(void* e);
 
 // Additional C-compatible helper functions
 void getWarningsSet_C();
+bool validateSettings_C(); // New validation function for C interface
+void clearCorruptedPreferences(); // Clean corrupted preferences
 int getWarningSetEcuProtocol_C();
+
+// UI update control functions 
+void stopAllUIUpdates();
+void resumeUIUpdates();
 
 #ifdef __cplusplus
 }

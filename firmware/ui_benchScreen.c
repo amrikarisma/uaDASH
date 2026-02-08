@@ -4,6 +4,7 @@
 // Project name: SquareLine_Project
 
 #include "ui.h"
+#include "c_interface.h"
 
 lv_obj_t * ui_benchScreen = NULL;
 lv_obj_t * ui_ContainerIGN = NULL;
@@ -63,6 +64,7 @@ void ui_event_benchScreen(lv_event_t * e)
         lv_indev_wait_release(lv_indev_get_act());
         _ui_screen_change(&ui_mainScreen, LV_SCR_LOAD_ANIM_MOVE_RIGHT, 500, 0, &ui_mainScreen_screen_init);
         _ui_screen_delete(&ui_benchScreen);
+        resumeUIUpdates(); // Resume UI updates when returning to main screen
     }
 }
 

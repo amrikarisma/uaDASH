@@ -9,6 +9,9 @@
 // Include C-compatible interface for updater functions
 #include "c_interface.h"
 
+// External reference to UI suspension flag
+extern bool uiUpdatesSuspended;
+
 // Function declarations
 void updateProtocolButtonColors();
 void initializeSettingsUI();
@@ -98,6 +101,7 @@ void ui_event_settingsScreen(lv_event_t * e)
         saveWarnSet(NULL);
         _ui_screen_change(&ui_mainScreen, LV_SCR_LOAD_ANIM_MOVE_LEFT, 500, 0, &ui_mainScreen_screen_init);
         _ui_screen_delete(&ui_settingsScreen);
+        resumeUIUpdates(); // Resume UI updates when returning to main screen
     }
 }
 
@@ -943,7 +947,7 @@ void ui_settingsScreen_screen_init(void)
     ui_haltechProtocolButton = lv_btn_create(ui_settingsScreen);
     lv_obj_set_width(ui_haltechProtocolButton, 120);
     lv_obj_set_height(ui_haltechProtocolButton, 35);
-    lv_obj_set_x(ui_haltechProtocolButton, 220);
+    lv_obj_set_x(ui_haltechProtocolButton, 250);
     lv_obj_set_y(ui_haltechProtocolButton, 370);
     lv_obj_add_flag(ui_haltechProtocolButton, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
     lv_obj_clear_flag(ui_haltechProtocolButton, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
@@ -964,7 +968,7 @@ void ui_settingsScreen_screen_init(void)
     ui_rusefiProtocolButton = lv_btn_create(ui_settingsScreen);
     lv_obj_set_width(ui_rusefiProtocolButton, 120);
     lv_obj_set_height(ui_rusefiProtocolButton, 35);
-    lv_obj_set_x(ui_rusefiProtocolButton, 360);
+    lv_obj_set_x(ui_rusefiProtocolButton, 390);
     lv_obj_set_y(ui_rusefiProtocolButton, 370);
     lv_obj_add_flag(ui_rusefiProtocolButton, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
     lv_obj_clear_flag(ui_rusefiProtocolButton, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
@@ -1071,8 +1075,8 @@ void ui_settingsScreen_screen_init(void)
     lv_obj_add_event_cb(ui_rusefiProtocolButton, ui_event_rusefiProtocolButton, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_speeduinoProtocolButton, ui_event_speeduinoProtocolButton, LV_EVENT_ALL, NULL);
     
-    // Initialize UI with saved settings data
-    initializeSettingsUI();
+    // Defer UI initialization to avoid crashes during screen transition
+    // initializeSettingsUI will be called when UI updates resume
 }
 
 void ui_settingsScreen_screen_destroy(void)
@@ -1157,14 +1161,21 @@ void ui_settingsScreen_screen_destroy(void)
 
 // Function to update protocol button colors based on active protocol
 void updateProtocolButtonColors() {
+    // Skip if UI updates are suspended or screen not ready
+    if (uiUpdatesSuspended || !ui_settingsScreen) {
+        return;
+    }
+    
     // Don't reload settings - use current values in memory
     
-    printf("[DEBUG] updateProtocolButtonColors() called\n");
-    printf("[DEBUG] Button pointers - Speeduino: %p, Haltech: %p, RusEFI: %p\n", 
-           ui_speeduinoProtocolButton, ui_haltechProtocolButton, ui_rusefiProtocolButton);
-    
     if(!ui_speeduinoProtocolButton || !ui_haltechProtocolButton || !ui_rusefiProtocolButton) {
-        printf("[DEBUG] One or more protocol buttons are NULL!\n");
+        return;
+    }
+    
+    // Additional safety checks for UI object validity
+    if(!lv_obj_is_valid(ui_speeduinoProtocolButton) || 
+       !lv_obj_is_valid(ui_haltechProtocolButton) || 
+       !lv_obj_is_valid(ui_rusefiProtocolButton)) {
         return;
     }
     
@@ -1183,30 +1194,40 @@ void updateProtocolButtonColors() {
     
     // Set active protocol to green
     int protocol = getWarningSetEcuProtocol_C();
-    printf("[DEBUG] Active protocol: %d\n", protocol);
     
     if(protocol == 0) { // Speeduino
         lv_obj_set_style_bg_color(ui_speeduinoProtocolButton, lv_color_hex(0x32A41B), LV_PART_MAIN | LV_STATE_DEFAULT);
-        printf("[DEBUG] Speeduino button set to active (green)\n");
     } else if(protocol == 1) { // Haltech
         lv_obj_set_style_bg_color(ui_haltechProtocolButton, lv_color_hex(0x32A41B), LV_PART_MAIN | LV_STATE_DEFAULT);
-        printf("[DEBUG] Haltech button set to active (green)\n");
     } else if(protocol == 2) { // RusEFI
         lv_obj_set_style_bg_color(ui_rusefiProtocolButton, lv_color_hex(0x32A41B), LV_PART_MAIN | LV_STATE_DEFAULT);
-        printf("[DEBUG] RusEFI button set to active (green)\n");
     }
-    
-    printf("[DEBUG] Protocol button colors updated successfully\n");
 }
 
 // Function to initialize UI with saved data
 void initializeSettingsUI() {
+    // Skip initialization if UI updates are suspended (during screen transition)
+    if (uiUpdatesSuspended) {
+        return;
+    }
+    
+    // Basic safety check - ensure settings screen UI is valid
+    if (!ui_settingsScreen) {
+        return;
+    }
+    
+    // First ensure basic safety checks for critical corruption
+    // Validate settings before using them to prevent crashes from corrupted data
+    if (!validateSettings_C()) {
+        // Settings validation failed during UI init - defaults have been applied
+    }
+    
     // Settings are already loaded in memory - no need to reload from EEPROM
     // Removing getWarningsSet_C() call to prevent race condition where
     // old settings overwrite just-saved protocol changes
     
-    // Initialize turbo switch
-    if(ui_turboSwitch) {
+    // Initialize turbo switch with safety checks
+    if(ui_turboSwitch && lv_obj_is_valid(ui_turboSwitch)) {
         // Note: We would need another C-compatible function for turbo state
         // For now, leave as is until we add getTurboState_C()
         // if(warningSet.isTurbo) {
@@ -1218,12 +1239,4 @@ void initializeSettingsUI() {
     
     // Update protocol button colors
     updateProtocolButtonColors();
-    
-    // Additional debugging for button visibility
-    printf("[UI] Settings initialized - Protocol: %d\n", getWarningSetEcuProtocol_C());
-    printf("[UI] All protocol buttons should now be visible in bottom row\n");
-    printf("[UI] Button visibility - Speeduino: %d, Haltech: %d, RusEFI: %d\n",
-           ui_speeduinoProtocolButton ? (!lv_obj_has_flag(ui_speeduinoProtocolButton, LV_OBJ_FLAG_HIDDEN) ? 1 : 0) : 0,
-           ui_haltechProtocolButton ? (!lv_obj_has_flag(ui_haltechProtocolButton, LV_OBJ_FLAG_HIDDEN) ? 1 : 0) : 0,
-           ui_rusefiProtocolButton ? (!lv_obj_has_flag(ui_rusefiProtocolButton, LV_OBJ_FLAG_HIDDEN) ? 1 : 0) : 0);
 }

@@ -22,28 +22,12 @@ void SpeeduinoComm::begin(unsigned long baudRate) {
   // Use same timeout as working example
   serial->setTimeout(20);
 
-#ifdef DEBUG
-  Serial.print("Speeduino communication initialized on GPIO");
-  Serial.print(SPEEDUINO_SERIAL_RX_PIN);
-  Serial.print("(RX)/GPIO");
-  Serial.print(SPEEDUINO_SERIAL_TX_PIN);
-  Serial.print("(TX), Baud rate: ");
-  Serial.print(baudRate);
-  Serial.println(", Timeout: 20ms");
-
-  // Test serial port
-  Serial.print("Serial port available: ");
-  Serial.println(serial ? "YES" : "NO");
-#endif
 
   // Initialize ECU data
   ecuData = ECUData();
   lastRequest = 0;
   waitingForResponse = false;
 
-#ifdef DEBUG
-  Serial.println("SpeeduinoComm initialization complete");
-#endif
 }
 
 void SpeeduinoComm::update() {
@@ -95,14 +79,6 @@ void SpeeduinoComm::update() {
   // Debug komunikasi setiap 10 detik
   static uint32_t last_comm_debug = 0;
   if (currentTime - last_comm_debug > 10000) {
-#ifdef DEBUG
-    Serial.print("SpeeduinoComm::update() - RPM: ");
-    Serial.print(ecuData.rpm);
-    Serial.print(", MAP: ");
-    Serial.print(ecuData.map);
-    Serial.print(", ECU data valid: ");
-    Serial.println(ecuData.dataValid ? "YES" : "NO");
-#endif
     last_comm_debug = currentTime;
   }
 }
@@ -131,26 +107,14 @@ void requestData(uint16_t timeout) {
       // Debug: Print successful data read
       static uint32_t lastDebugPrint = 0;
       if (millis() - lastDebugPrint > 5000) { // Print every 5 seconds
-#ifdef DEBUG
-        Serial.printf("[SERIAL] Data received: %d bytes\n", dataLen);
-#endif
         lastDebugPrint = millis();
       }
     } else {
-#ifdef DEBUG
-      Serial.println("[SERIAL] Data overflow: Invalid data length");
-      Serial.println(dataLen);
-#endif
     }
   } else {
     // Debug: Print timeout or no data
     static uint32_t lastTimeoutPrint = 0;
     if (millis() - lastTimeoutPrint > 10000) { // Print every 10 seconds
-#ifdef DEBUG
-      Serial.printf(
-          "[SERIAL] No data received - timeout: %dms, available: %d\n",
-          end - start, Serial2.available());
-#endif
       lastTimeoutPrint = millis();
     }
   }
@@ -218,18 +182,6 @@ void SpeeduinoComm::parseRealTimeData() {
   // Debug parsed values setiap 2 detik
   static uint32_t last_parse_debug = 0;
   if (millis() - last_parse_debug > 2000) {
-#ifdef DEBUG
-    Serial.print("PARSED ECU DATA - RPM: ");
-    Serial.print(ecuData.rpm);
-    Serial.print(", MAP: ");
-    Serial.print(ecuData.map);
-    Serial.print(", TPS: ");
-    Serial.print(ecuData.tps);
-    Serial.print(", CLT: ");
-    Serial.print(ecuData.coolantTemp);
-    Serial.print(", Sync: ");
-    Serial.println(ecuData.engineSync ? "YES" : "NO");
-#endif
     last_parse_debug = millis();
   }
 }
@@ -248,18 +200,6 @@ bool SpeeduinoComm::isDataAvailable() {
   // Debug output setiap 3 detik untuk troubleshooting
   static uint32_t last_debug = 0;
   if (currentTime - last_debug > 3000) {
-#ifdef DEBUG
-    Serial.print("isDataAvailable() - dataValid: ");
-    Serial.print(ecuData.dataValid ? "YES" : "NO");
-    Serial.print(", age: ");
-    Serial.print(dataAge);
-    Serial.print("ms, currentTime: ");
-    Serial.print(currentTime);
-    Serial.print(", lastUpdate: ");
-    Serial.print(ecuData.lastUpdate);
-    Serial.print(", result: ");
-    Serial.println(available ? "YES" : "NO");
-#endif
     last_debug = currentTime;
   }
 

@@ -9,9 +9,6 @@ void TaskSpeeduinoReceiver(void *pvParameters) {
   canEngineConfig = false;
   checkEngineConfig = true;
 
-#ifdef DEBUG
-  Serial.println("TaskSpeeduinoReceiver init");
-#endif
 
   // Initialize Speeduino communication
   speeduinoECU.begin(115200);
@@ -42,14 +39,6 @@ void TaskSpeeduinoReceiver(void *pvParameters) {
         myData.oilPress = ecuData.oilPressure; 
         myData.fuelPress = ecuData.fuelPressure;
         
-#ifdef DEBUG
-        static uint32_t lastSpeeduinoDebug = 0;
-        if (millis() - lastSpeeduinoDebug > 3000) {
-          Serial.printf("Speeduino Data - RPM: %d, MAP: %.2f, TPS: %d, CLT: %d\n", 
-                        ecuData.rpm, myData.map, ecuData.tps, ecuData.coolantTemp);
-          lastSpeeduinoDebug = millis();
-        }
-#endif
         
         xSemaphoreGive(dataMutex);
       }

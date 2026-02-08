@@ -9,22 +9,13 @@ HaltechCAN::HaltechCAN(ESP32S3_TWAI* canInstance) {
 
 bool HaltechCAN::initialize() {
     bool ret = false;
-#ifdef DEBUG
-    Serial.println("Haltech CAN initialization starting...");
-#endif
 
     while (!ret) {
         ret = can->init();
-#ifdef DEBUG
-        Serial.printf("can.init : %s\n", ret ? "OK" : "FAIL");
-#endif
     }
 
     ret = can->alertConfigure();
-#ifdef DEBUG
-    Serial.printf("can.alertConfigure : %s\n", ret ? "OK" : "FAIL");
-#endif
-
+    
     initialized = ret;
     return ret;
 }
@@ -37,20 +28,9 @@ void HaltechCAN::startUpdateTickers() {
     updateUiFast.attach_ms(PERIOD_FAST_MS, fastUpdate);
     updateUiMid.attach_ms(PERIOD_MID_MS, midUpdate);
     updateUiSlow.attach_ms(PERIOD_SLOW_MS, slowUpdate);
-    
-#ifdef DEBUG
-    Serial.println("Haltech CAN UI update tickers started");
-#endif
 }
 
 void HaltechCAN::processCANMessage(uint32_t id, uint8_t* data, uint8_t length, bool extended) {
-#ifdef DEBUG
-    static uint32_t lastDebugPrint = 0;
-    if (millis() - lastDebugPrint > 5000) {
-        Serial.printf("Haltech CAN Message ID: 0x%X, Length: %d\n", id, length);
-        lastDebugPrint = millis();
-    }
-#endif
     
     // Process Haltech CAN data packets based on provided protocol
     if (xSemaphoreTake(dataMutex, portMAX_DELAY) == pdTRUE) {
@@ -130,15 +110,8 @@ void TaskHaltechCANReceiver(void *pvParameters) {
     canEngineConfig = false;
     checkEngineConfig = false; // Haltech doesn't use engine config broadcast
 
-#ifdef DEBUG
-    Serial.println("TaskHaltechCANReceiver init");
-#endif
-
     // Initialize Haltech CAN
     if (!haltech.initialize()) {
-#ifdef DEBUG
-        Serial.println("Failed to initialize Haltech CAN!");
-#endif
         vTaskDelete(NULL);
         return;
     }

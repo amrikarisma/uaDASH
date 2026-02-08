@@ -4,6 +4,7 @@
 // Project name: SquareLine_Project
 
 #include "ui.h"
+#include "c_interface.h"
 
 lv_obj_t* ui_mainScreen = NULL;
 lv_obj_t* ui_rpmBar0 = NULL;
@@ -86,14 +87,16 @@ void ui_event_mainScreen(lv_event_t* e) {
   }
   if (event_code == LV_EVENT_GESTURE && lv_indev_get_gesture_dir(lv_indev_get_act()) == LV_DIR_LEFT) {
     lv_indev_wait_release(lv_indev_get_act());
+    stopAllUIUpdates(); // Stop UI updates before screen transition
     _ui_screen_delete(&ui_mainScreen);
     _ui_screen_change(&ui_benchScreen, LV_SCR_LOAD_ANIM_MOVE_LEFT, 500, 0, &ui_benchScreen_screen_init);
     benchScreenInitSetup(e);
   }
   if (event_code == LV_EVENT_GESTURE && lv_indev_get_gesture_dir(lv_indev_get_act()) == LV_DIR_RIGHT) {
     lv_indev_wait_release(lv_indev_get_act());
-    _ui_screen_change(&ui_settingsScreen, LV_SCR_LOAD_ANIM_MOVE_RIGHT, 500, 0, &ui_settingsScreen_screen_init);
+    stopAllUIUpdates(); // Stop UI updates before screen transition
     _ui_screen_delete(&ui_mainScreen);
+    _ui_screen_change(&ui_settingsScreen, LV_SCR_LOAD_ANIM_MOVE_RIGHT, 500, 0, &ui_settingsScreen_screen_init);
     preInitSettingsScreen(e);
   }
 }

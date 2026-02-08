@@ -181,79 +181,30 @@ void setSpeeduinoProtocol(lv_event_t *e) {
   warningSet.ecuProtocol = 0; // Speeduino Serial
   updateWarningsSet(); // Save settings
   checkAndSwitchProtocol(); // Force protocol switch
-#ifdef DEBUG
-  Serial.println("ECU Protocol set to: Speeduino Serial");
-#endif
 }
 
 void setHaltechProtocol(lv_event_t *e) {
-#ifdef DEBUG
-  Serial.printf("[PROTOCOL] setHaltechProtocol called - current protocol: %d\n", warningSet.ecuProtocol);
-#endif
-
   // Use local variable first, then atomic copy to global
   int newProtocol = 1; // Haltech CAN 1Mbit
   
-#ifdef DEBUG
-  Serial.printf("[PROTOCOL] Local protocol set to: %d (Haltech)\n", newProtocol);
-  Serial.printf("[DEBUG] Global protocol before copy: %d\n", warningSet.ecuProtocol);
-#endif
-
   // Atomic assignment  
   warningSet.ecuProtocol = newProtocol;
 
-#ifdef DEBUG
-  Serial.printf("[DEBUG] Global protocol after copy: %d\n", warningSet.ecuProtocol);
-  Serial.flush(); // Force flush debug output
-#endif
-
   updateWarningsSet(); // Save settings
   
-#ifdef DEBUG
-  Serial.printf("[DEBUG] Protocol after save: %d\n", warningSet.ecuProtocol);
-#endif
-  
   checkAndSwitchProtocol(); // Force protocol switch
-  
-#ifdef DEBUG
-  Serial.printf("[PROTOCOL] Final protocol: %d\n", warningSet.ecuProtocol);
-  Serial.println("ECU Protocol set to: Haltech 1Mbit CAN");
-#endif
 }
 
 void setRusEFIProtocol(lv_event_t *e) {
-#ifdef DEBUG
-  Serial.printf("[PROTOCOL] setRusEFIProtocol called - current protocol: %d\n", warningSet.ecuProtocol);
-#endif
-
   // Use local variable first, then atomic copy to global
   int newProtocol = 2; // RusEFI CAN 500kbit
   
-#ifdef DEBUG
-  Serial.printf("[PROTOCOL] Local protocol set to: %d (RusEFI)\n", newProtocol);
-  Serial.printf("[DEBUG] Global protocol before copy: %d\n", warningSet.ecuProtocol);
-#endif
-
   // Atomic assignment
   warningSet.ecuProtocol = newProtocol;
 
-#ifdef DEBUG
-  Serial.printf("[DEBUG] Global protocol after copy: %d\n", warningSet.ecuProtocol);
-  Serial.flush(); // Force flush debug output
-#endif
-
   updateWarningsSet(); // Save settings
   
-#ifdef DEBUG
-  Serial.printf("[DEBUG] Protocol after save: %d\n", warningSet.ecuProtocol);
-#endif
-  
   checkAndSwitchProtocol(); // Force protocol switch  
-  
-#ifdef DEBUG
-  Serial.printf("[PROTOCOL] Final protocol: %d\n", warningSet.ecuProtocol);
-  Serial.println("ECU Protocol set to: RusEFI 500kbit CAN");
-#endif
 }
 
 void saveWarnSet(lv_event_t *e) {

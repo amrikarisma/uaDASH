@@ -1,6 +1,7 @@
 #include "updaters.h"
 
 ESP32S3_TWAI can;
+bool uiUpdatesSuspended = false; // Global flag to suspend UI updates during transitions
 Preferences preferences;
 
 // Global state variables (defined here, declared extern in updaters.h)
@@ -12,9 +13,13 @@ bool changeMapWidget;
 bool canEngineConfig;
 bool checkEngineConfig;
 
-// Global protocol status for debugging
+// Global protocol status
 static int currentActiveProtocol = -1;
 static bool protocolTaskRunning = false;
+
+// Protocol switching state for deferred switching during screen transitions
+static bool protocolChangeRequested = false;
+static int requestedProtocol = -1;
 
 #ifdef ECU_SPEEDUINO
 // Stub ECUData structure
@@ -73,12 +78,6 @@ void TaskSpeeduinoReceiver(void *pvParameters) {
     canEngineConfig = false;
     checkEngineConfig = false; // Speeduino doesn't use CAN engine config
 
-#ifdef DEBUG
-    Serial.println("[SPEEDUINO] TaskSpeeduinoReceiver started - Serial Protocol Active");
-    Serial.printf("[PROTOCOL] Set active protocol: Speeduino (0), Task running: %s\n", 
-                 protocolTaskRunning ? "YES" : "NO");
-#endif
-
     // Initialize Speeduino ECU communication
     speeduinoECU.begin(115200);
 
@@ -91,28 +90,17 @@ void TaskSpeeduinoReceiver(void *pvParameters) {
     updateUiMid.attach_ms(PERIOD_MID_MS, midUpdate);
     updateUiSlow.attach_ms(PERIOD_SLOW_MS, slowUpdate);
 
-#ifdef DEBUG
-    Serial.println("[SPEEDUINO] Communication initialized, UI tickers started");
-#endif
-
     unsigned long lastDebugTime = 0;
     
     while (1) {
         // Check if protocol has changed
         if (warningSet.ecuProtocol != 0) {
-#ifdef DEBUG
-            Serial.printf("[PROTOCOL] Switch detected: new protocol: %d\n", warningSet.ecuProtocol);
-#endif
             protocolTaskRunning = false;
             vTaskDelete(NULL); // End this task
         }
         
-        // Debug output every 5 seconds
+        // Update Speeduino communication every 5 seconds
         if (millis() - lastDebugTime > 5000) {
-#ifdef DEBUG
-            Serial.printf("[SPEEDUINO] Active - RPM: %d, Speed: %d, CLT: %d\n", 
-                         myData.rpm, myData.speed, myData.clt);
-#endif
             lastDebugTime = millis();
         }
         
@@ -149,9 +137,6 @@ void TaskHeartbeat(void *pvParameters)
   // Only run heartbeat for RusEFI protocol (protocol 2)
   // Haltech doesn't need heartbeat - it's receive-only  
   if (warningSet.ecuProtocol != 2) {
-#ifdef DEBUG
-    Serial.println("[HEARTBEAT] Not needed for this protocol - task ending");
-#endif
     vTaskDelete(NULL);
     return;
   }
@@ -165,17 +150,10 @@ void TaskHeartbeat(void *pvParameters)
   uint32_t success_count = 0;
   unsigned long lastStatusReport = 0;
   
-#ifdef DEBUG
-  Serial.println("[HEARTBEAT] Task started - RusEFI heartbeat active");
-#endif
-  
   while (1)
   {
     // Double-check protocol hasn't changed
     if (warningSet.ecuProtocol != 2) {
-#ifdef DEBUG
-      Serial.println("[HEARTBEAT] Protocol changed - ending task");
-#endif
       vTaskDelete(NULL);
     }
     
@@ -187,9 +165,6 @@ void TaskHeartbeat(void *pvParameters)
       success_count++;
       // Reset error count on successful transmission
       if (error_count > 0 && success_count % 10 == 0) {
-#ifdef DEBUG
-        Serial.printf("[HEARTBEAT] Recovery - Success: %d, Errors: %d\n", success_count, error_count);
-#endif
         error_count = 0; // Reset error count after successful recovery
       }
     }
@@ -199,12 +174,6 @@ void TaskHeartbeat(void *pvParameters)
       
       // Report errors less frequently to avoid spam
       if (millis() - lastStatusReport > 5000) { // Every 5 seconds
-#ifdef DEBUG
-        Serial.printf("[HEARTBEAT] ⚠️  CAN send failed - Errors: %d, Success: %d\n", error_count, success_count);
-        if (error_count > 100) {
-          Serial.println("[HEARTBEAT] Possible causes: CAN bus not connected, wrong speed, or no ACK from RusEFI ECU");
-        }
-#endif
         lastStatusReport = millis();
       }
     }
@@ -234,36 +203,22 @@ void TaskCANReceiver(void *pvParameters)
   checkEngineConfig = true;
 
   bool ret = false;
-#ifdef DEBUG
-  Serial.println("[RUSEFI] TaskCANReceiver started - RusEFI CAN Protocol Active");
-  Serial.printf("[PROTOCOL] Set active protocol: RusEFI (2), Task running: %s\n", 
-               protocolTaskRunning ? "YES" : "NO");
-#endif
 
   // Initialize CAN with RusEFI speed (500kbps)
   while (!ret)
   {
     ret = can.init(CAN_TX_PIN, CAN_RX_PIN, CAN_BAUDRATE_500K);
-#ifdef DEBUG
-    Serial.printf("[RUSEFI] can.init (500kbps): %s\n", ret ? "OK" : "FAIL");
-#endif
     if (!ret) {
       vTaskDelay(pdMS_TO_TICKS(1000)); // Wait before retry
     }
   }
 
   ret = can.alertConfigure();
-#ifdef DEBUG
-  Serial.printf("[RUSEFI] can.alertConfigure : %s\n", ret ? "OK" : "FAIL");
-#endif
-
+  
   // Start heartbeat task for RusEFI
   static TaskHandle_t heartbeatTask = NULL;
   if (heartbeatTask == NULL) {
     xTaskCreate(TaskHeartbeat, "HeartbeatTask", 2048, NULL, 1, &heartbeatTask);
-#ifdef DEBUG
-    Serial.println("[RUSEFI] Heartbeat task started");
-#endif
   }
 
   updateUiFast.attach_ms(PERIOD_FAST_MS, fastUpdate);
@@ -276,19 +231,12 @@ void TaskCANReceiver(void *pvParameters)
   {
     // Check if protocol has changed
     if (warningSet.ecuProtocol != 2) {
-#ifdef DEBUG
-      Serial.printf("[PROTOCOL] Switch detected: new protocol: %d\n", warningSet.ecuProtocol);
-#endif
       protocolTaskRunning = false;
       vTaskDelete(NULL); // End this task
     }
     
-    // Debug output every 5 seconds
+    // Update every 5 seconds
     if (millis() - lastDebugTime > 5000) {
-#ifdef DEBUG
-      Serial.printf("[RUSEFI] Active - RPM: %d, MAP: %.1f, CLT: %d, AFR: %.2f\n", 
-                   myData.rpm, myData.map, myData.clt, myData.afr);
-#endif
       lastDebugTime = millis();
     }
     
@@ -300,9 +248,6 @@ void TaskCANReceiver(void *pvParameters)
       {
         if (extended && checkEngineConfig)
         {
-#ifdef DEBUG
-          Serial.printf("[RUSEFI] receive ext: %s\n", extended ? "yes" : "no");
-#endif
           if (id == (uint32_t)bench_test_packet_ids_e::ECU_CONFIG_BROADCAST)
           {
             if (data[0] == (uint8_t)bench_test_magic_numbers_e::BENCH_HEADER)
@@ -312,10 +257,6 @@ void TaskCANReceiver(void *pvParameters)
               engineConfig.displacement = data[2];
               engineConfig.trigger = data[3];
               engineConfig.camshape = data[4];
-#ifdef DEBUG
-              Serial.printf("[RUSEFI] Engine config received - Disp: %d, Trig: %d, Cam: %d\n", 
-                           data[2], data[3], data[4]);
-#endif
             }
           }
         }
@@ -327,11 +268,6 @@ void TaskCANReceiver(void *pvParameters)
           case 0x201:
             myData.rpm = (data[1] << 8 | data[0]);
             myData.speed = data[6];
-#ifdef DEBUG
-            if (millis() - lastDebugTime > 4900) { // Debug just before main debug
-              Serial.printf("[RUSEFI] CAN 0x201 - RPM: %d, Speed: %d\n", myData.rpm, myData.speed);
-            }
-#endif
             break;
           case 0x203:
             myData.map = (data[1] << 8 | data[0]) * 0.0333;
@@ -378,29 +314,17 @@ void TaskHaltechCANReceiver(void *pvParameters)
   checkEngineConfig = false; // Haltech uses different config method
 
   bool ret = false;
-#ifdef DEBUG
-  Serial.println("[HALTECH] TaskHaltechCANReceiver started - Haltech CAN Protocol Active");
-  Serial.printf("[PROTOCOL] Set active protocol: Haltech (1), Task running: %s\n", 
-               protocolTaskRunning ? "YES" : "NO");
-#endif
 
   // Initialize CAN with Haltech speed (1Mbps)
   while (!ret)
   {
     ret = can.init(CAN_TX_PIN, CAN_RX_PIN, CAN_BAUDRATE_1M);
-#ifdef DEBUG
-    Serial.printf("[HALTECH] can.init (1Mbps): %s\n", ret ? "OK" : "FAIL");
-#endif
     if (!ret) {
       vTaskDelay(pdMS_TO_TICKS(1000)); // Wait before retry
     }
   }
 
   ret = can.alertConfigure();
-#ifdef DEBUG
-  Serial.printf("[HALTECH] can.alertConfigure : %s\n", ret ? "OK" : "FAIL");
-  Serial.println("[HALTECH] No heartbeat needed - receive-only protocol");
-#endif
 
   updateUiFast.attach_ms(PERIOD_FAST_MS, fastUpdate);
   updateUiMid.attach_ms(PERIOD_MID_MS, midUpdate);
@@ -412,19 +336,12 @@ void TaskHaltechCANReceiver(void *pvParameters)
   {
     // Check if protocol has changed
     if (warningSet.ecuProtocol != 1) {
-#ifdef DEBUG
-      Serial.printf("[PROTOCOL] Switch detected: new protocol: %d\n", warningSet.ecuProtocol);
-#endif
       protocolTaskRunning = false;
       vTaskDelete(NULL); // End this task
     }
     
     // Debug output every 5 seconds
     if (millis() - lastDebugTime > 5000) {
-#ifdef DEBUG
-      Serial.printf("[HALTECH] Active - RPM: %d, MAP: %.1f, CLT: %d, AFR: %.2f\n", 
-                   myData.rpm, myData.map, myData.clt, myData.afr);
-#endif
       lastDebugTime = millis();
     }
     
@@ -445,11 +362,6 @@ void TaskHaltechCANReceiver(void *pvParameters)
             uint16_t tps_raw = (data[4] << 8) | data[5];
             myData.map = map / 10.0;
             myData.tps = tps_raw / 10.0;
-#ifdef DEBUG
-            if (millis() - lastDebugTime > 4900) {
-              Serial.printf("[HALTECH] CAN 0x360 - RPM: %d, MAP: %.1f, TPS: %.1f\n", myData.rpm, myData.map, myData.tps);
-            }
-#endif
             break;
           }
           case 0x361: {
@@ -525,9 +437,6 @@ static TaskHandle_t currentECUTask = NULL;
 void startECUTask() {
   // Stop any existing ECU task
   if (currentECUTask != NULL) {
-#ifdef DEBUG
-    Serial.println("[PROTOCOL] Stopping existing ECU task");
-#endif
     vTaskDelete(currentECUTask);
     currentECUTask = NULL;
     protocolTaskRunning = false;
@@ -536,21 +445,12 @@ void startECUTask() {
   // Start appropriate task based on settings
   if (warningSet.ecuProtocol == 0) {
     // Speeduino Serial Protocol
-#ifdef DEBUG
-    Serial.println("[PROTOCOL] Starting Speeduino task (Serial)");
-#endif
     xTaskCreate(TaskSpeeduinoReceiver, "SpeeduinoTask", 4096, NULL, 1, &currentECUTask);
   } else if (warningSet.ecuProtocol == 1) {
     // Haltech CAN Protocol
-#ifdef DEBUG
-    Serial.println("[PROTOCOL] Starting Haltech CAN task");
-#endif
     xTaskCreate(TaskHaltechCANReceiver, "HaltechCANTask", 4096, NULL, 1, &currentECUTask);
   } else if (warningSet.ecuProtocol == 2) {
     // RusEFI CAN Protocol
-#ifdef DEBUG
-    Serial.println("[PROTOCOL] Starting RusEFI CAN task");
-#endif
     xTaskCreate(TaskCANReceiver, "RusEFICANTask", 4096, NULL, 1, &currentECUTask);
   }
 }
@@ -558,12 +458,18 @@ void startECUTask() {
 void checkAndSwitchProtocol() {
   static int lastProtocol = -1;
   
+  // Skip protocol switching if UI updates are suspended (during screen transitions)
+  if (uiUpdatesSuspended) {
+    // Mark protocol change as requested for later
+    if (warningSet.ecuProtocol != lastProtocol) {
+      protocolChangeRequested = true;
+      requestedProtocol = warningSet.ecuProtocol;
+    }
+    return;
+  }
+  
   // Check if protocol has changed
   if (warningSet.ecuProtocol != lastProtocol) {
-#ifdef DEBUG
-    Serial.printf("[PROTOCOL] Settings changed - Protocol: %d (was %d)\n", 
-                 warningSet.ecuProtocol, lastProtocol);
-#endif
     lastProtocol = warningSet.ecuProtocol;
     
     // Small delay to ensure preferences are fully committed to flash
@@ -575,19 +481,24 @@ void checkAndSwitchProtocol() {
 }
 void fastUpdate()
 {
+  // Check if UI updates are suspended during screen transitions  
+  if (uiUpdatesSuspended) {
+    return;
+  }
+  
   if (xSemaphoreTake(dataMutex, portMAX_DELAY) == pdTRUE)
   {
-#ifdef DEBUG
-    // Serial.println("fastUpdate");
-#endif
     if (xSemaphoreTake(uiMutex, portMAX_DELAY) == pdTRUE)
     {
-      if (ui_mainScreen == NULL) {
+      // Check if main screen is active and all UI elements are valid
+      if (ui_mainScreen == NULL || lv_scr_act() != ui_mainScreen) {
         xSemaphoreGive(uiMutex);
+        xSemaphoreGive(dataMutex);
         return;
       }
-      // RPM
-      if (ui_rpmVal0 && ui_rpmBar0 && myData.rpm != old_myData.rpm)
+      
+      // RPM - with comprehensive null checks
+      if (ui_rpmVal0 && ui_rpmBar0 && lv_obj_is_valid(ui_rpmVal0) && lv_obj_is_valid(ui_rpmBar0) && myData.rpm != old_myData.rpm)
       {
         if (myData.rpm == 0)
         {
@@ -610,8 +521,8 @@ void fastUpdate()
         }
         old_myData.rpm = myData.rpm;
       }
-      // MAP
-      if (ui_mapBar0 && ui_mapVal0 && myData.map != old_myData.map)
+      // MAP - with comprehensive null checks
+      if (ui_mapBar0 && ui_mapVal0 && lv_obj_is_valid(ui_mapBar0) && lv_obj_is_valid(ui_mapVal0) && myData.map != old_myData.map)
       {
         if (warningSet.isTurbo)
         {
@@ -633,8 +544,8 @@ void fastUpdate()
         lv_bar_set_value(ui_mapBar0, myData.map - 100, LV_ANIM_OFF);
         old_myData.map = myData.map;
       }
-      // AFR
-      if (ui_afrBar0 && ui_afrVal0 && myData.afr != old_myData.afr)
+      // AFR - with comprehensive null checks
+      if (ui_afrBar0 && ui_afrVal0 && lv_obj_is_valid(ui_afrBar0) && lv_obj_is_valid(ui_afrVal0) && myData.afr != old_myData.afr)
       {
         int l_bar = myData.afr * 10 - 150;
         lv_bar_set_value(ui_afrBar0, l_bar, LV_ANIM_OFF);
@@ -662,21 +573,29 @@ void fastUpdate()
 
 void midUpdate()
 {
+  // Check if UI updates are suspended during screen transitions  
+  if (uiUpdatesSuspended) {
+    return;
+  }
+  
   if (xSemaphoreTake(dataMutex, portMAX_DELAY) == pdTRUE)
   {
-#ifdef DEBUG
-    // Serial.println("midUpdate");
-#endif
     if (xSemaphoreTake(uiMutex, portMAX_DELAY) == pdTRUE)
     {
-      // VSS
-      if (ui_speedVal0 && myData.speed != old_myData.speed)
+      // Check if main screen is active and all UI elements are valid
+      if (ui_mainScreen == NULL || lv_scr_act() != ui_mainScreen) {
+        xSemaphoreGive(uiMutex);
+        xSemaphoreGive(dataMutex);
+        return;
+      }
+      // VSS (Vehicle Speed Sensor) - with comprehensive null checks
+      if (ui_speedVal0 && lv_obj_is_valid(ui_speedVal0) && myData.speed != old_myData.speed)
       {
         lv_label_set_text_fmt(ui_speedVal0, "%d", myData.speed);
         old_myData.speed = myData.speed;
       }
-      // OIL Press
-      if (ui_oilPressBar0 && ui_oilPressVal0 && myData.oilPress != old_myData.oilPress)
+      // OIL Press - with comprehensive null checks
+      if (ui_oilPressBar0 && ui_oilPressVal0 && lv_obj_is_valid(ui_oilPressBar0) && lv_obj_is_valid(ui_oilPressVal0) && myData.oilPress != old_myData.oilPress)
       {
         lv_bar_set_value(ui_oilPressBar0, myData.oilPress, LV_ANIM_ON);
         lv_label_set_text_fmt(ui_oilPressVal0, "%.1f", myData.oilPress / 100);
@@ -690,8 +609,8 @@ void midUpdate()
         }
         old_myData.oilPress = myData.oilPress;
       }
-      // Fuel Press
-      if (ui_fuelPressBar0 && ui_fuelPressVal0 && myData.fuelPress != old_myData.fuelPress)
+      // Fuel Press - with comprehensive null checks
+      if (ui_fuelPressBar0 && ui_fuelPressVal0 && lv_obj_is_valid(ui_fuelPressBar0) && lv_obj_is_valid(ui_fuelPressVal0) && myData.fuelPress != old_myData.fuelPress)
       {
         lv_bar_set_value(ui_fuelPressBar0, myData.fuelPress, LV_ANIM_ON); /// set low press
         lv_label_set_text_fmt(ui_fuelPressVal0, "%.1f", myData.fuelPress / 100);
@@ -713,42 +632,62 @@ void midUpdate()
 
 void slowUpdate()
 {
+  // Check if UI updates are suspended during screen transitions  
+  if (uiUpdatesSuspended) {
+    return;
+  }
+  
+  // Check if main screen is active before updating UI elements
+  if (ui_mainScreen == NULL || lv_scr_act() != ui_mainScreen) {
+    return;
+  }
+  
   if (changeMapWidget)
   {
-    if (warningSet.isTurbo)
+    // Add null checks for MAP-related UI elements
+    if (ui_mapLabel1 && lv_obj_is_valid(ui_mapLabel1) && ui_mapBar0 && lv_obj_is_valid(ui_mapBar0) &&
+        ui_LabelMapMax && lv_obj_is_valid(ui_LabelMapMax) && ui_LabelMapT0 && lv_obj_is_valid(ui_LabelMapT0) &&
+        ui_LabelMapMid && lv_obj_is_valid(ui_LabelMapMid) && ui_LabelMapT2 && lv_obj_is_valid(ui_LabelMapT2) &&
+        ui_LabelMapMin && lv_obj_is_valid(ui_LabelMapMin) && ui_mapVal0 && lv_obj_is_valid(ui_mapVal0))
     {
-      lv_label_set_text(ui_mapLabel1, "boost");
-      lv_bar_set_range(ui_mapBar0, -100, 300);
-      lv_label_set_text(ui_LabelMapMax, "3");
-      lv_obj_clear_flag(ui_LabelMapT0, LV_OBJ_FLAG_HIDDEN);
-      lv_label_set_text(ui_LabelMapMid, "1");
-      lv_obj_clear_flag(ui_LabelMapT2, LV_OBJ_FLAG_HIDDEN);
-      lv_label_set_text(ui_LabelMapMin, "-1");
-      lv_label_set_text_fmt(ui_mapVal0, "%.2f", myData.map / 100);
-    }
-    else
-    {
-      lv_label_set_text(ui_mapLabel1, "map");
-      lv_bar_set_range(ui_mapBar0, -100, 0);
-      lv_label_set_text(ui_LabelMapMax, "100");
-      lv_obj_add_flag(ui_LabelMapT0, LV_OBJ_FLAG_HIDDEN);
-      lv_label_set_text(ui_LabelMapMid, "50");
-      lv_obj_add_flag(ui_LabelMapT2, LV_OBJ_FLAG_HIDDEN);
-      lv_label_set_text(ui_LabelMapMin, "0");
-      lv_label_set_text_fmt(ui_mapVal0, "%.0f", myData.map);
+      if (warningSet.isTurbo)
+      {
+        lv_label_set_text(ui_mapLabel1, "boost");
+        lv_bar_set_range(ui_mapBar0, -100, 300);
+        lv_label_set_text(ui_LabelMapMax, "3");
+        lv_obj_clear_flag(ui_LabelMapT0, LV_OBJ_FLAG_HIDDEN);
+        lv_label_set_text(ui_LabelMapMid, "1");
+        lv_obj_clear_flag(ui_LabelMapT2, LV_OBJ_FLAG_HIDDEN);
+        lv_label_set_text(ui_LabelMapMin, "-1");
+        lv_label_set_text_fmt(ui_mapVal0, "%.2f", myData.map / 100);
+      }
+      else
+      {
+        lv_label_set_text(ui_mapLabel1, "map");
+        lv_bar_set_range(ui_mapBar0, -100, 0);
+        lv_label_set_text(ui_LabelMapMax, "100");
+        lv_obj_add_flag(ui_LabelMapT0, LV_OBJ_FLAG_HIDDEN);
+        lv_label_set_text(ui_LabelMapMid, "50");
+        lv_obj_add_flag(ui_LabelMapT2, LV_OBJ_FLAG_HIDDEN);
+        lv_label_set_text(ui_LabelMapMin, "0");
+        lv_label_set_text_fmt(ui_mapVal0, "%.0f", myData.map);
+      }
     }
     changeMapWidget = false;
   }
 
   if (xSemaphoreTake(dataMutex, portMAX_DELAY) == pdTRUE)
   {
-#ifdef DEBUG
-    // Serial.println("slowUpdate");
-#endif
     if (xSemaphoreTake(uiMutex, portMAX_DELAY) == pdTRUE)
     {
-      // CLT
-      if (ui_cltBar0 && ui_cltVal0 && myData.clt != old_myData.clt)
+      // Check if main screen is active before updating UI elements
+      if (ui_mainScreen == NULL || lv_scr_act() != ui_mainScreen) {
+        xSemaphoreGive(uiMutex);
+        xSemaphoreGive(dataMutex);
+        return;
+      }
+      // CLT - with comprehensive null checks
+      if (ui_cltBar0 && ui_cltVal0 && lv_obj_is_valid(ui_cltBar0) && lv_obj_is_valid(ui_cltVal0) && myData.clt != old_myData.clt)
       {
         lv_bar_set_value(ui_cltBar0, myData.clt, LV_ANIM_ON);
         lv_label_set_text_fmt(ui_cltVal0, "%d", myData.clt);
@@ -762,8 +701,8 @@ void slowUpdate()
         }
         old_myData.clt = myData.clt;
       }
-      // IAT
-      if (ui_iatBar0 && ui_iatVal0 && myData.iat != old_myData.iat)
+      // IAT - with comprehensive null checks
+      if (ui_iatBar0 && ui_iatVal0 && lv_obj_is_valid(ui_iatBar0) && lv_obj_is_valid(ui_iatVal0) && myData.iat != old_myData.iat)
       {
         lv_bar_set_value(ui_iatBar0, myData.iat, LV_ANIM_ON);
         lv_label_set_text_fmt(ui_iatVal0, "%d", myData.iat);
@@ -777,8 +716,8 @@ void slowUpdate()
         }
         old_myData.iat = myData.iat;
       }
-      // OIL T
-      if (ui_oilTempBar0 && ui_oilTempVal1 && myData.oilTemp != old_myData.oilTemp)
+      // OIL T - with comprehensive null checks
+      if (ui_oilTempBar0 && ui_oilTempVal1 && lv_obj_is_valid(ui_oilTempBar0) && lv_obj_is_valid(ui_oilTempVal1) && myData.oilTemp != old_myData.oilTemp)
       {
         lv_bar_set_value(ui_oilTempBar0, myData.oilTemp, LV_ANIM_ON);
         lv_label_set_text_fmt(ui_oilTempVal1, "%d", myData.oilTemp);
@@ -807,7 +746,8 @@ void slowUpdate()
         old_myData.Vbat = myData.Vbat;
       }
       // Fuel level
-      if (ui_fuelLevelBar0 && ui_fuelLevelVal0 && myData.fuelLevel != old_myData.fuelLevel)
+      // FUEL LEVEL - with comprehensive null checks
+      if (ui_fuelLevelBar0 && ui_fuelLevelVal0 && lv_obj_is_valid(ui_fuelLevelBar0) && lv_obj_is_valid(ui_fuelLevelVal0) && myData.fuelLevel != old_myData.fuelLevel)
       {
         lv_bar_set_value(ui_fuelLevelBar0, myData.fuelLevel, LV_ANIM_ON);
         lv_label_set_text_fmt(ui_fuelLevelVal0, "%d", myData.fuelLevel);
@@ -831,15 +771,6 @@ void slowUpdate()
         int currentProtocol = getCurrentProtocol();
         bool protocolRunning = isProtocolActive();
         
-#ifdef DEBUG
-        static int lastDebugProtocol = -99;
-        if (currentProtocol != lastDebugProtocol) {
-          Serial.printf("[PROTOCOL] Current: %d (%s), Running: %s\n", 
-                       currentProtocol, getProtocolName(currentProtocol), 
-                       protocolRunning ? "YES" : "NO");
-          lastDebugProtocol = currentProtocol;
-        }
-#endif
         
         if (ui_protocolVal) {
           if (protocolRunning && currentProtocol >= 0) {
@@ -871,170 +802,293 @@ void slowUpdate()
 
 void getWarningsSet()
 {
-  preferences.begin("warn", true);
+  // Add error handling for preferences initialization
+  if (!preferences.begin("warn", true)) {
+    // Set default values if preferences fail to initialize
+    warningSet.rpm = DEF_WARN_RPM;
+    warningSet.iat = DEF_WARN_IAT;
+    warningSet.clt = DEF_WARN_CLT;
+    warningSet.oilTemp = DEF_WARN_OIL_T;
+    warningSet.oilPress = DEF_WARN_OIL_P;
+    warningSet.fuelPress = DEF_WARN_FUEL_P;
+    warningSet.vBatt = DEF_WARN_VBATT;
+    warningSet.isTurbo = DEF_IS_TURBO;
+    warningSet.ecuProtocol = DEF_ECU_PROTOCOL;
+    return;
+  }
   
   // Load protocol first to debug
   int savedProtocol = preferences.getInt("ecuProto", DEF_ECU_PROTOCOL);
-#ifdef DEBUG
-  Serial.printf("[SETTINGS] Loading settings - saved protocol: %d, current: %d\n", savedProtocol, warningSet.ecuProtocol);
-#endif
   
-  warningSet.rpm = preferences.getInt("rpm", DEF_WARN_RPM);
-  warningSet.iat = preferences.getInt("iat", DEF_WARN_IAT);
-  warningSet.clt = preferences.getInt("clt", DEF_WARN_CLT);
-  warningSet.oilTemp = preferences.getInt("oilT", DEF_WARN_OIL_T);
-  warningSet.oilPress = preferences.getInt("oilP", DEF_WARN_OIL_P);
-  warningSet.fuelPress = preferences.getInt("fuelP", DEF_WARN_FUEL_P);
-  warningSet.vBatt = preferences.getFloat("vBatt", DEF_WARN_VBATT);
+  // Load values with comprehensive validation and corruption detection
+  int tempRpm = preferences.getInt("rpm", DEF_WARN_RPM);
+  if (tempRpm < 0 || tempRpm > 99999) {
+    tempRpm = DEF_WARN_RPM;
+  }
+  warningSet.rpm = (tempRpm >= 100 && tempRpm <= 9999) ? tempRpm : DEF_WARN_RPM;
+  
+  int tempIat = preferences.getInt("iat", DEF_WARN_IAT);
+  if (tempIat < -200 || tempIat > 500) {
+    tempIat = DEF_WARN_IAT;
+  }
+  warningSet.iat = (tempIat >= -40 && tempIat <= 150) ? tempIat : DEF_WARN_IAT;
+  
+  int tempClt = preferences.getInt("clt", DEF_WARN_CLT);
+  if (tempClt < -200 || tempClt > 500) {
+    tempClt = DEF_WARN_CLT;
+  }
+  warningSet.clt = (tempClt >= -40 && tempClt <= 200) ? tempClt : DEF_WARN_CLT;
+  
+  int tempOilTemp = preferences.getInt("oilT", DEF_WARN_OIL_T);
+  if (tempOilTemp < -200 || tempOilTemp > 500) {
+    tempOilTemp = DEF_WARN_OIL_T;
+  }
+  warningSet.oilTemp = (tempOilTemp >= -40 && tempOilTemp <= 200) ? tempOilTemp : DEF_WARN_OIL_T;
+  
+  int tempOilPress = preferences.getInt("oilP", DEF_WARN_OIL_P);
+  if (tempOilPress < -1000 || tempOilPress > 99999) {
+    tempOilPress = DEF_WARN_OIL_P;
+  }
+  warningSet.oilPress = (tempOilPress >= 0 && tempOilPress <= 1000) ? tempOilPress : DEF_WARN_OIL_P;
+  
+  int tempFuelPress = preferences.getInt("fuelP", DEF_WARN_FUEL_P);
+  if (tempFuelPress < -1000 || tempFuelPress > 99999) {
+    tempFuelPress = DEF_WARN_FUEL_P;
+  }
+  warningSet.fuelPress = (tempFuelPress >= 0 && tempFuelPress <= 1000) ? tempFuelPress : DEF_WARN_FUEL_P;
+  
+  float tempVBatt = preferences.getFloat("vBatt", DEF_WARN_VBATT);
+  if (tempVBatt < 0.0 || tempVBatt > 100.0 || isnan(tempVBatt) || isinf(tempVBatt)) {
+    tempVBatt = DEF_WARN_VBATT;
+  }
+  warningSet.vBatt = (tempVBatt >= 8.0 && tempVBatt <= 18.0) ? tempVBatt : DEF_WARN_VBATT;
+  
   warningSet.isTurbo = preferences.getBool("turbo", DEF_IS_TURBO);
-  warningSet.ecuProtocol = preferences.getInt("ecuProto", DEF_ECU_PROTOCOL);
+  
+  int tempProtocol = preferences.getInt("ecuProto", DEF_ECU_PROTOCOL);
+  if (tempProtocol < 0 || tempProtocol > 10) {
+    tempProtocol = DEF_ECU_PROTOCOL;
+  }
+  warningSet.ecuProtocol = (tempProtocol >= 0 && tempProtocol <= 2) ? tempProtocol : DEF_ECU_PROTOCOL;
+  
   preferences.end();
-#ifdef DEBUG
-  Serial.printf("[SETTINGS] Loaded - RPM: %d, CLT: %d, IAT: %d, Protocol: %d (from EEPROM)\n",
-                warningSet.rpm, warningSet.clt, warningSet.iat, warningSet.ecuProtocol);
-  Serial.printf("[SETTINGS] Oil T: %d, Oil P: %d, Fuel P: %d, vBatt: %.1f, Turbo: %s\n",
-                warningSet.oilTemp, warningSet.oilPress, warningSet.fuelPress, 
-                warningSet.vBatt, warningSet.isTurbo ? "YES" : "NO");
-#endif
+}
+
+// New function to validate warning settings and fix any corrupted values
+void validateWarningSettings()
+{
+  
+  bool changed = false;
+  
+  // Validate RPM (100-9999 range)
+  if (warningSet.rpm < 100 || warningSet.rpm > 9999) {
+    warningSet.rpm = DEF_WARN_RPM;
+    changed = true;
+  }
+  
+  // Validate temperatures (-40 to 200°C range)
+  if (warningSet.clt < -40 || warningSet.clt > 200) {
+    warningSet.clt = DEF_WARN_CLT;
+    changed = true;
+  }
+  
+  if (warningSet.iat < -40 || warningSet.iat > 150) {
+    warningSet.iat = DEF_WARN_IAT;
+    changed = true;
+  }
+  
+  if (warningSet.oilTemp < -40 || warningSet.oilTemp > 200) {
+    warningSet.oilTemp = DEF_WARN_OIL_T;
+    changed = true;
+  }
+  
+  // Validate pressures (0-1000 range)
+  if (warningSet.oilPress < 0 || warningSet.oilPress > 1000) {
+    warningSet.oilPress = DEF_WARN_OIL_P;
+    changed = true;
+  }
+  
+  if (warningSet.fuelPress < 0 || warningSet.fuelPress > 1000) {
+    warningSet.fuelPress = DEF_WARN_FUEL_P;
+    changed = true;
+  }
+  
+  // Validate battery voltage (8.0-18.0V range)
+  if (warningSet.vBatt < 8.0 || warningSet.vBatt > 18.0) {
+    warningSet.vBatt = DEF_WARN_VBATT;
+    changed = true;
+  }
+  
+  // Validate ECU protocol (0-2 range)
+  if (warningSet.ecuProtocol < 0 || warningSet.ecuProtocol > 2) {
+    warningSet.ecuProtocol = DEF_ECU_PROTOCOL;
+    changed = true;
+  }
+  
+  // If any values were corrected, save the fixed settings
+  if (changed) {
+    updateWarningsSet();
+  } else {
+  }
+}
+
+void stopAllUIUpdates() {
+  uiUpdatesSuspended = true;
+  
+  // Give a small delay to ensure any running update function completes
+  vTaskDelay(pdMS_TO_TICKS(50));
+}
+
+// Process any deferred protocol changes
+void processDeferredProtocolChange() {
+  if (protocolChangeRequested) {
+    protocolChangeRequested = false;
+    warningSet.ecuProtocol = requestedProtocol;
+    checkAndSwitchProtocol(); // Now safe to call since UI is not suspended
+  }
+}
+
+void resumeUIUpdates() {  
+  uiUpdatesSuspended = false;
+  // Process any protocol changes that were deferred during screen transition
+  processDeferredProtocolChange();
+  
+  // If we're on the settings screen, initialize it now that transitions are complete
+  if (lv_scr_act() == ui_settingsScreen && ui_settingsScreen != NULL) {
+    // Call settings initialization function (needs to be declared extern)
+    initializeSettingsUI();
+  }
 }
 
 void updateWarningsSet()
 {
-#ifdef DEBUG
-  Serial.printf("[SETTINGS] Saving settings... current protocol: %d\n", warningSet.ecuProtocol);
-#endif
 
-  preferences.begin("warn", false);
+  // Add error handling for preferences write access
+  if (!preferences.begin("warn", false)) {
+    return;
+  }
 
-#ifdef DEBUG
-  Serial.printf("[DEBUG] After preferences.begin - protocol: %d\n", warningSet.ecuProtocol);
-#endif
 
   if (warningSet.rpm != preferences.getInt("rpm", DEF_WARN_RPM))
   {
     preferences.putInt("rpm", warningSet.rpm);
-#ifdef DEBUG
-    Serial.printf("[SETTINGS] Saved RPM: %d\n", warningSet.rpm);
-#endif
   }
   
-#ifdef DEBUG
-  Serial.printf("[DEBUG] After RPM save - protocol: %d\n", warningSet.ecuProtocol);
-#endif
   if (warningSet.iat != preferences.getInt("iat", DEF_WARN_IAT))
   {
     preferences.putInt("iat", warningSet.iat);
-#ifdef DEBUG
-    Serial.printf("[SETTINGS] Saved IAT: %d\n", warningSet.iat);
-#endif
   }
   if (warningSet.clt != preferences.getInt("clt", DEF_WARN_CLT))
   {
     preferences.putInt("clt", warningSet.clt);
-#ifdef DEBUG
-    Serial.printf("[SETTINGS] Saved CLT: %d\n", warningSet.clt);
-#endif
   }
   if (warningSet.oilTemp != preferences.getInt("oilT", DEF_WARN_OIL_T))
   {
     preferences.putInt("oilT", warningSet.oilTemp);
-#ifdef DEBUG
-    Serial.printf("[SETTINGS] Saved Oil Temp: %d\n", warningSet.oilTemp);
-#endif
   }
   if (warningSet.oilPress != preferences.getInt("oilP", DEF_WARN_OIL_P))
   {
     preferences.putInt("oilP", warningSet.oilPress);
-#ifdef DEBUG
-    Serial.printf("[SETTINGS] Saved Oil Press: %d\n", warningSet.oilPress);
-#endif
   }
   if (warningSet.fuelPress != preferences.getInt("fuelP", DEF_WARN_FUEL_P))
   {
     preferences.putInt("fuelP", warningSet.fuelPress);
-#ifdef DEBUG
-    Serial.printf("[SETTINGS] Saved Fuel Press: %d\n", warningSet.fuelPress);
-#endif
   }
   if (warningSet.vBatt != preferences.getFloat("vBatt", DEF_WARN_VBATT))
   {
     preferences.putFloat("vBatt", warningSet.vBatt);
-#ifdef DEBUG
-    Serial.printf("[SETTINGS] Saved vBatt: %.1f\n", warningSet.vBatt);
-#endif
   }
   if (warningSet.isTurbo != preferences.getBool("turbo", DEF_IS_TURBO))
   {
     preferences.putBool("turbo", warningSet.isTurbo);
-#ifdef DEBUG
-    Serial.printf("[SETTINGS] Saved Turbo: %s\n", warningSet.isTurbo ? "YES" : "NO");
-#endif
   }
   if (warningSet.ecuProtocol != preferences.getInt("ecuProto", DEF_ECU_PROTOCOL))
   {
-#ifdef DEBUG
-    Serial.printf("[DEBUG] About to save protocol - current: %d, EEPROM: %d\n", 
-                 warningSet.ecuProtocol, preferences.getInt("ecuProto", DEF_ECU_PROTOCOL));
-#endif
     preferences.putInt("ecuProto", warningSet.ecuProtocol);
-#ifdef DEBUG
-    Serial.printf("[SETTINGS] Saved ECU Protocol: %d\n", warningSet.ecuProtocol);
-    Serial.printf("[DEBUG] After protocol save - warningSet.ecuProtocol: %d\n", warningSet.ecuProtocol);
-#endif
   }
   
-#ifdef DEBUG
-  Serial.printf("[DEBUG] Before preferences.end - protocol: %d\n", warningSet.ecuProtocol);
-#endif
   
+  
+  // Close preferences (end() method doesn't return status)
   preferences.end();
   
-#ifdef DEBUG
-  Serial.printf("[SETTINGS] Settings saved successfully - protocol now: %d\n", warningSet.ecuProtocol);
-#endif
   
   // Only switch protocol if explicitly called (not on every save)
 }
 
 void preInitWarnScreen(bool def)
 {
-#ifdef DEBUG
-  Serial.println("[UI] Initializing Warning Screen...");
-#endif
-  lv_label_set_text(ui_FWValLabel, DASH_TAG);
-  lv_label_set_text_fmt(ui_rpmWarnVal, "%d0", warningSet.rpm);
-  lv_label_set_text_fmt(ui_iatWarnVal, "%d", warningSet.iat);
-  lv_label_set_text_fmt(ui_cltWarnVal, "%d", warningSet.clt);
-  lv_label_set_text_fmt(ui_oilTWarnVal, "%d", warningSet.oilTemp);
-  lv_label_set_text_fmt(ui_oilPWarnVal, "%.1f", warningSet.oilPress / 100.0);
-  lv_label_set_text_fmt(ui_fuelPWarnVal, "%.1f", warningSet.fuelPress / 100.0);
-  lv_label_set_text_fmt(ui_vBattWarnVal, "%.1f", warningSet.vBatt);
-  if (warningSet.isTurbo)
-  {
-    lv_obj_add_state(ui_turboSwitch, LV_STATE_CHECKED);
-#ifdef DEBUG
-    Serial.println("[UI] Turbo switch: ON");
-#endif
+  
+  // Emergency safety check for severely corrupted data
+  if (warningSet.rpm < -999999 || warningSet.rpm > 999999 ||
+      warningSet.clt < -999 || warningSet.clt > 999 ||
+      warningSet.vBatt < -99.0 || warningSet.vBatt > 99.0) {
+    warningSet.rpm = DEF_WARN_RPM;
+    warningSet.clt = DEF_WARN_CLT;
+    warningSet.iat = DEF_WARN_IAT;
+    warningSet.oilTemp = DEF_WARN_OIL_T;
+    warningSet.oilPress = DEF_WARN_OIL_P;
+    warningSet.fuelPress = DEF_WARN_FUEL_P;
+    warningSet.vBatt = DEF_WARN_VBATT;
+    warningSet.isTurbo = DEF_IS_TURBO;
+    warningSet.ecuProtocol = DEF_ECU_PROTOCOL;
   }
-  else
-  {
-    lv_obj_clear_state(ui_turboSwitch, LV_STATE_CHECKED);
-#ifdef DEBUG
-    Serial.println("[UI] Turbo switch: OFF");
-#endif
+  
+  // Add null pointer checks for all UI elements to prevent crashes
+  if (ui_FWValLabel != NULL && lv_obj_is_valid(ui_FWValLabel)) {
+    lv_label_set_text(ui_FWValLabel, DASH_TAG);
+  }
+  
+  if (ui_rpmWarnVal != NULL && lv_obj_is_valid(ui_rpmWarnVal)) {
+    // Ensure rpm value is safe for display
+    int safeRpm = (warningSet.rpm >= 0 && warningSet.rpm <= 9999) ? warningSet.rpm : DEF_WARN_RPM;
+    lv_label_set_text_fmt(ui_rpmWarnVal, "%d0", safeRpm);
+  }
+  
+  if (ui_iatWarnVal != NULL && lv_obj_is_valid(ui_iatWarnVal)) {
+    int safeIat = (warningSet.iat >= -40 && warningSet.iat <= 150) ? warningSet.iat : DEF_WARN_IAT;
+    lv_label_set_text_fmt(ui_iatWarnVal, "%d", safeIat);
+  }
+  
+  if (ui_cltWarnVal != NULL && lv_obj_is_valid(ui_cltWarnVal)) {
+    int safeClt = (warningSet.clt >= -40 && warningSet.clt <= 200) ? warningSet.clt : DEF_WARN_CLT;
+    lv_label_set_text_fmt(ui_cltWarnVal, "%d", safeClt);
+  }
+  
+  if (ui_oilTWarnVal != NULL && lv_obj_is_valid(ui_oilTWarnVal)) {
+    int safeOilTemp = (warningSet.oilTemp >= -40 && warningSet.oilTemp <= 200) ? warningSet.oilTemp : DEF_WARN_OIL_T;
+    lv_label_set_text_fmt(ui_oilTWarnVal, "%d", safeOilTemp);
+  }
+  
+  if (ui_oilPWarnVal != NULL && lv_obj_is_valid(ui_oilPWarnVal)) {
+    int safeOilPress = (warningSet.oilPress >= 0 && warningSet.oilPress <= 1000) ? warningSet.oilPress : DEF_WARN_OIL_P;
+    lv_label_set_text_fmt(ui_oilPWarnVal, "%.1f", safeOilPress / 100.0);
+  }
+  
+  if (ui_fuelPWarnVal != NULL && lv_obj_is_valid(ui_fuelPWarnVal)) {
+    int safeFuelPress = (warningSet.fuelPress >= 0 && warningSet.fuelPress <= 1000) ? warningSet.fuelPress : DEF_WARN_FUEL_P;
+    lv_label_set_text_fmt(ui_fuelPWarnVal, "%.1f", safeFuelPress / 100.0);
+  }
+  
+  if (ui_vBattWarnVal != NULL && lv_obj_is_valid(ui_vBattWarnVal)) {
+    float safeVBatt = (warningSet.vBatt >= 8.0 && warningSet.vBatt <= 18.0 && !isnan(warningSet.vBatt)) ? warningSet.vBatt : DEF_WARN_VBATT;
+    lv_label_set_text_fmt(ui_vBattWarnVal, "%.1f", safeVBatt);
+  }
+  
+  // Safe turbo switch handling with null check
+  if (ui_turboSwitch != NULL) {
+    if (warningSet.isTurbo) {
+      lv_obj_add_state(ui_turboSwitch, LV_STATE_CHECKED);
+    } else {
+      lv_obj_clear_state(ui_turboSwitch, LV_STATE_CHECKED);
+    }
   }
   
   // Protocol selection handled by dedicated buttons - no CAN switch
   
-  // Update protocol selection visibility and buttons
+  // Update protocol selection visibility and buttons with error handling
   updateProtocolSelectionVisibility();
   
-#ifdef DEBUG
-  Serial.printf("[UI] Warning screen initialized - Protocol will be: %s\n", 
-               warningSet.ecuProtocol == 0 ? "Speeduino Serial" : 
-               (warningSet.ecuProtocol == 1 ? "Haltech CAN" : 
-                (warningSet.ecuProtocol == 2 ? "RusEFI CAN" : "Unknown")));
-#endif
 }
 
 void setDefaultWarnSet()
@@ -1054,9 +1108,6 @@ void setDefaultWarnSet()
 
 void setTurbo()
 {
-#ifdef DEBUG
-  Serial.printf("setIsTurbo > start (isTurbo= %d)\n", warningSet.isTurbo);
-#endif
 
   warningSet.isTurbo = true;
   changeMapWidget = true;
@@ -1064,16 +1115,10 @@ void setTurbo()
   // Immediate save like CAN bus toggle
   updateWarningsSet();
 
-#ifdef DEBUG
-  Serial.printf("setIsTurbo > end (isTurbo= %d) - saved immediately\n", warningSet.isTurbo);
-#endif
 }
 
 void setNA()
 {
-#ifdef DEBUG
-  Serial.printf("setIsNaturalA > start (isTurbo= %d)\n", warningSet.isTurbo);
-#endif
 
   warningSet.isTurbo = false;
   changeMapWidget = true;
@@ -1081,64 +1126,38 @@ void setNA()
   // Immediate save like CAN bus toggle
   updateWarningsSet();
 
-#ifdef DEBUG
-  Serial.printf("setIsNaturalA > end (isTurbo= %d) - saved immediately\n", warningSet.isTurbo);
-#endif
 }
 
 void updateProtocolSelectionVisibility()
 {
   // Always show all protocol selection buttons in bottom row
-#ifdef DEBUG
-  Serial.printf("[UI] Updating protocol visibility - CAN: %s, Protocol: %d\n", 
-               warningSet.ecuProtocol != 0 ? "ON" : "OFF", warningSet.ecuProtocol);
-  Serial.printf("[UI] All protocol buttons will be visible in bottom row\n");
-#endif
   
   // Always show all protocol selection buttons (redesigned UI)
   if (ui_ecuProtocolLabel != NULL) {
     lv_obj_clear_flag(ui_ecuProtocolLabel, LV_OBJ_FLAG_HIDDEN);
-#ifdef DEBUG
-    Serial.println("[UI] ECU Protocol Label: VISIBLE");
-#endif
   }
   
   if (ui_speeduinoProtocolButton != NULL) {
     lv_obj_clear_flag(ui_speeduinoProtocolButton, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(ui_speeduinoProtocolButton, LV_OBJ_FLAG_CLICKABLE);
-#ifdef DEBUG
-    Serial.println("[UI] Speeduino Button: VISIBLE & CLICKABLE");
-#endif
   }
   
   if (ui_haltechProtocolButton != NULL) {
     lv_obj_clear_flag(ui_haltechProtocolButton, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(ui_haltechProtocolButton, LV_OBJ_FLAG_CLICKABLE);
-#ifdef DEBUG
-    Serial.println("[UI] Haltech Button: VISIBLE & CLICKABLE");
-#endif
   }
   
   if (ui_haltechProtocolLabel != NULL) {
     lv_obj_clear_flag(ui_haltechProtocolLabel, LV_OBJ_FLAG_HIDDEN);
-#ifdef DEBUG
-    Serial.println("[UI] Haltech Label: VISIBLE");
-#endif
   }
   
   if (ui_rusefiProtocolButton != NULL) {
     lv_obj_clear_flag(ui_rusefiProtocolButton, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(ui_rusefiProtocolButton, LV_OBJ_FLAG_CLICKABLE);
-#ifdef DEBUG
-    Serial.println("[UI] RusEFI Button: VISIBLE & CLICKABLE");
-#endif
   }
   
   if (ui_rusefiProtocolLabel != NULL) {
     lv_obj_clear_flag(ui_rusefiProtocolLabel, LV_OBJ_FLAG_HIDDEN);
-#ifdef DEBUG
-    Serial.println("[UI] RusEFI Label: VISIBLE");
-#endif
   }
   
   // Update protocol button states/colors
@@ -1147,9 +1166,6 @@ void updateProtocolSelectionVisibility()
   // Check if protocol needs to be switched
   checkAndSwitchProtocol();
   
-#ifdef DEBUG
-  Serial.println("[UI] All protocol buttons are now visible and clickable");
-#endif
 }
 
 void updateProtocolButtons()
@@ -1466,15 +1482,11 @@ bool isProtocolActive()
 
 // Initialize protocol status display
 void initializeProtocolStatus() {
-#ifdef DEBUG
-  Serial.printf("[PROTOCOL] Initializing status display - Protocol: %d, Running: %s\n", 
-               currentActiveProtocol, protocolTaskRunning ? "YES" : "NO");
-#endif
   
   // Force protocol status update on next slowUpdate cycle
   static int lastProtocol = -2; // This will be reset in slowUpdate
   if (ui_protocolVal) {
     lv_label_set_text(ui_protocolVal, "Starting...");
-    lv_obj_set_style_text_color(ui_protocolVal, lv_color_hex(0xFFFF00), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_protocolVal, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
   }
 }

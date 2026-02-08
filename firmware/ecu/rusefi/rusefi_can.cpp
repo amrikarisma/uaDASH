@@ -9,21 +9,12 @@ RusEFICAN::RusEFICAN(ESP32S3_TWAI* canInstance) {
 
 bool RusEFICAN::initialize() {
     bool ret = false;
-#ifdef DEBUG
-    Serial.println("RusEFI CAN initialization starting...");
-#endif
 
     while (!ret) {
         ret = can->init();
-#ifdef DEBUG
-        Serial.printf("can.init : %s\n", ret ? "OK" : "FAIL");
-#endif
     }
 
     ret = can->alertConfigure();
-#ifdef DEBUG
-    Serial.printf("can.alertConfigure : %s\n", ret ? "OK" : "FAIL");
-#endif
 
     initialized = ret;
     return ret;
@@ -38,16 +29,10 @@ void RusEFICAN::startUpdateTickers() {
     updateUiMid.attach_ms(PERIOD_MID_MS, midUpdate);
     updateUiSlow.attach_ms(PERIOD_SLOW_MS, slowUpdate);
     
-#ifdef DEBUG
-    Serial.println("RusEFI CAN UI update tickers started");
-#endif
 }
 
 void RusEFICAN::processCANMessage(uint32_t id, uint8_t* data, uint8_t length, bool extended) {
     if (extended && checkEngineConfig) {
-#ifdef DEBUG
-        Serial.printf("receive ext: %s\n", extended ? "yes" : "no");
-#endif
         if (id == (uint32_t)bench_test_packet_ids_e::ECU_CONFIG_BROADCAST) {
             if (data[0] == (uint8_t)bench_test_magic_numbers_e::BENCH_HEADER) {
                 canEngineConfig = true;
@@ -97,15 +82,9 @@ void TaskRusEFICANReceiver(void *pvParameters) {
     canEngineConfig = false;
     checkEngineConfig = true;
 
-#ifdef DEBUG
-    Serial.println("TaskRusEFICANReceiver init");
-#endif
 
     // Initialize RusEFI CAN
     if (!rusEFI.initialize()) {
-#ifdef DEBUG
-        Serial.println("Failed to initialize RusEFI CAN!");
-#endif
         vTaskDelete(NULL);
         return;
     }
