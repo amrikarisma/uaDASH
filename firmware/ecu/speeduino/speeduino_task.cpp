@@ -4,7 +4,7 @@ void TaskSpeeduinoReceiver(void *pvParameters) {
   Ticker updateUiMid;
   Ticker updateUiSlow;
 
-  getWarningsSet();
+  // Settings already loaded in memory - don't reload to avoid race condition
   changeMapWidget = true;
   canEngineConfig = false;
   checkEngineConfig = true;

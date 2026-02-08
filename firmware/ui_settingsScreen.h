@@ -90,11 +90,11 @@ extern lv_obj_t * ui_turboMapLabel;
 extern void ui_event_turboSwitch(lv_event_t * e);
 extern lv_obj_t * ui_turboSwitch;
 // CAN Bus Settings
-extern lv_obj_t * ui_canBusLabel;
-extern void ui_event_canBusSwitch(lv_event_t * e);
-extern lv_obj_t * ui_canBusSwitch;
 // ECU Protocol Selection (only visible when CAN Bus is enabled)
 extern lv_obj_t * ui_ecuProtocolLabel;
+extern void ui_event_speeduinoProtocolButton(lv_event_t * e);
+extern lv_obj_t * ui_speeduinoProtocolButton;
+extern lv_obj_t * ui_speeduinoProtocolLabel;
 extern void ui_event_haltechProtocolButton(lv_event_t * e);
 extern lv_obj_t * ui_haltechProtocolButton;
 extern lv_obj_t * ui_haltechProtocolLabel;

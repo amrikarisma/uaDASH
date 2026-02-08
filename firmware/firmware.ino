@@ -45,7 +45,7 @@ void setup(void) {
   getWarningsSet();
   
   // Initialize ECU communication based on runtime settings
-  if (!warningSet.canBusEnabled) {
+  if (warningSet.ecuProtocol == 0) {
     // Serial Speeduino mode
 #ifdef ECU_SPEEDUINO
     //speeduinoECU.begin(115200); // Temporarily commented out

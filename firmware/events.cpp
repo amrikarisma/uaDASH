@@ -177,48 +177,83 @@ void setIsNaturalA(lv_event_t *e) {
   setNA();
 }
 
-void setCanBusEnabled(lv_event_t *e) {
-  lv_obj_t * target = lv_event_get_target(e);
-  
-  if(lv_obj_has_state(target, LV_STATE_CHECKED)) {
-    // CAN bus ON
-    warningSet.canBusEnabled = true;
-  } else {
-    // CAN bus OFF (Serial Speeduino mode)
-    warningSet.canBusEnabled = false;
-    warningSet.ecuProtocol = 0; // Set to Speeduino Serial mode
-  }
-  
-  // Update UI visibility
-  updateProtocolSelectionVisibility();
-  updateProtocolButtons();
-  
-  // Immediate save like turbo toggle
-  updateWarningsSet();
-  
+void setSpeeduinoProtocol(lv_event_t *e) {
+  warningSet.ecuProtocol = 0; // Speeduino Serial
+  updateWarningsSet(); // Save settings
+  checkAndSwitchProtocol(); // Force protocol switch
 #ifdef DEBUG
-  Serial.printf("CAN Bus toggled: %s (saved immediately)\n", warningSet.canBusEnabled ? "ON" : "OFF");
+  Serial.println("ECU Protocol set to: Speeduino Serial");
 #endif
 }
 
 void setHaltechProtocol(lv_event_t *e) {
-  if (warningSet.canBusEnabled) {
-    warningSet.ecuProtocol = 1; // Haltech
-    updateProtocolButtons();
 #ifdef DEBUG
-    Serial.println("ECU Protocol set to: Haltech 1Mbit");
+  Serial.printf("[PROTOCOL] setHaltechProtocol called - current protocol: %d\n", warningSet.ecuProtocol);
 #endif
-  }
+
+  // Use local variable first, then atomic copy to global
+  int newProtocol = 1; // Haltech CAN 1Mbit
+  
+#ifdef DEBUG
+  Serial.printf("[PROTOCOL] Local protocol set to: %d (Haltech)\n", newProtocol);
+  Serial.printf("[DEBUG] Global protocol before copy: %d\n", warningSet.ecuProtocol);
+#endif
+
+  // Atomic assignment  
+  warningSet.ecuProtocol = newProtocol;
+
+#ifdef DEBUG
+  Serial.printf("[DEBUG] Global protocol after copy: %d\n", warningSet.ecuProtocol);
+  Serial.flush(); // Force flush debug output
+#endif
+
+  updateWarningsSet(); // Save settings
+  
+#ifdef DEBUG
+  Serial.printf("[DEBUG] Protocol after save: %d\n", warningSet.ecuProtocol);
+#endif
+  
+  checkAndSwitchProtocol(); // Force protocol switch
+  
+#ifdef DEBUG
+  Serial.printf("[PROTOCOL] Final protocol: %d\n", warningSet.ecuProtocol);
+  Serial.println("ECU Protocol set to: Haltech 1Mbit CAN");
+#endif
 }
 
 void setRusEFIProtocol(lv_event_t *e) {
-  if (warningSet.canBusEnabled) {
-    warningSet.ecuProtocol = 2; // RusEFI
-    updateProtocolButtons();
 #ifdef DEBUG
-    Serial.println("ECU Protocol set to: RusEFI 500Mbit");
+  Serial.printf("[PROTOCOL] setRusEFIProtocol called - current protocol: %d\n", warningSet.ecuProtocol);
 #endif
-  }
+
+  // Use local variable first, then atomic copy to global
+  int newProtocol = 2; // RusEFI CAN 500kbit
+  
+#ifdef DEBUG
+  Serial.printf("[PROTOCOL] Local protocol set to: %d (RusEFI)\n", newProtocol);
+  Serial.printf("[DEBUG] Global protocol before copy: %d\n", warningSet.ecuProtocol);
+#endif
+
+  // Atomic assignment
+  warningSet.ecuProtocol = newProtocol;
+
+#ifdef DEBUG
+  Serial.printf("[DEBUG] Global protocol after copy: %d\n", warningSet.ecuProtocol);
+  Serial.flush(); // Force flush debug output
+#endif
+
+  updateWarningsSet(); // Save settings
+  
+#ifdef DEBUG
+  Serial.printf("[DEBUG] Protocol after save: %d\n", warningSet.ecuProtocol);
+#endif
+  
+  checkAndSwitchProtocol(); // Force protocol switch  
+  
+#ifdef DEBUG
+  Serial.printf("[PROTOCOL] Final protocol: %d\n", warningSet.ecuProtocol);
+  Serial.println("ECU Protocol set to: RusEFI 500kbit CAN");
+#endif
 }
 
 void saveWarnSet(lv_event_t *e) {

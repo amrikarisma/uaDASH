@@ -3,6 +3,15 @@
 ESP32S3_TWAI can;
 Preferences preferences;
 
+// Global state variables (defined here, declared extern in updaters.h)
+struct_message myData;
+struct_message old_myData;
+warning_set warningSet;
+engine_set engineConfig;
+bool changeMapWidget;
+bool canEngineConfig;
+bool checkEngineConfig;
+
 // Global protocol status for debugging
 static int currentActiveProtocol = -1;
 static bool protocolTaskRunning = false;
@@ -59,7 +68,7 @@ void TaskSpeeduinoReceiver(void *pvParameters) {
     currentActiveProtocol = 0;
     protocolTaskRunning = true;
     
-    getWarningsSet();
+    // Settings already loaded - don't reload to avoid overwriting protocol changes
     changeMapWidget = true;
     canEngineConfig = false;
     checkEngineConfig = false; // Speeduino doesn't use CAN engine config
@@ -90,9 +99,9 @@ void TaskSpeeduinoReceiver(void *pvParameters) {
     
     while (1) {
         // Check if protocol has changed
-        if (warningSet.canBusEnabled && warningSet.ecuProtocol != 0) {
+        if (warningSet.ecuProtocol != 0) {
 #ifdef DEBUG
-            Serial.printf("[PROTOCOL] Switch detected: CAN Bus enabled, new protocol: %d\n", warningSet.ecuProtocol);
+            Serial.printf("[PROTOCOL] Switch detected: new protocol: %d\n", warningSet.ecuProtocol);
 #endif
             protocolTaskRunning = false;
             vTaskDelete(NULL); // End this task
@@ -139,7 +148,7 @@ void TaskHeartbeat(void *pvParameters)
 {
   // Only run heartbeat for RusEFI protocol (protocol 2)
   // Haltech doesn't need heartbeat - it's receive-only  
-  if (!warningSet.canBusEnabled || warningSet.ecuProtocol != 2) {
+  if (warningSet.ecuProtocol != 2) {
 #ifdef DEBUG
     Serial.println("[HEARTBEAT] Not needed for this protocol - task ending");
 #endif
@@ -163,7 +172,7 @@ void TaskHeartbeat(void *pvParameters)
   while (1)
   {
     // Double-check protocol hasn't changed
-    if (!warningSet.canBusEnabled || warningSet.ecuProtocol != 2) {
+    if (warningSet.ecuProtocol != 2) {
 #ifdef DEBUG
       Serial.println("[HEARTBEAT] Protocol changed - ending task");
 #endif
@@ -219,7 +228,7 @@ void TaskCANReceiver(void *pvParameters)
   Ticker updateUiMid;
   Ticker updateUiSlow;
 
-  getWarningsSet();
+  // Settings already loaded - don't reload to avoid overwriting protocol changes
   changeMapWidget = true;
   canEngineConfig = false;
   checkEngineConfig = true;
@@ -266,10 +275,9 @@ void TaskCANReceiver(void *pvParameters)
   while (1)
   {
     // Check if protocol has changed
-    if (!warningSet.canBusEnabled || warningSet.ecuProtocol != 2) {
+    if (warningSet.ecuProtocol != 2) {
 #ifdef DEBUG
-      Serial.printf("[PROTOCOL] Switch detected: CAN Bus: %s, new protocol: %d\n", 
-                   warningSet.canBusEnabled ? "ON" : "OFF", warningSet.ecuProtocol);
+      Serial.printf("[PROTOCOL] Switch detected: new protocol: %d\n", warningSet.ecuProtocol);
 #endif
       protocolTaskRunning = false;
       vTaskDelete(NULL); // End this task
@@ -364,7 +372,7 @@ void TaskHaltechCANReceiver(void *pvParameters)
   Ticker updateUiMid;
   Ticker updateUiSlow;
 
-  getWarningsSet();
+  // Settings already loaded - don't reload to avoid overwriting protocol changes
   changeMapWidget = true;
   canEngineConfig = false;
   checkEngineConfig = false; // Haltech uses different config method
@@ -403,10 +411,9 @@ void TaskHaltechCANReceiver(void *pvParameters)
   while (1)
   {
     // Check if protocol has changed
-    if (!warningSet.canBusEnabled || warningSet.ecuProtocol != 1) {
+    if (warningSet.ecuProtocol != 1) {
 #ifdef DEBUG
-      Serial.printf("[PROTOCOL] Switch detected: CAN Bus: %s, new protocol: %d\n", 
-                   warningSet.canBusEnabled ? "ON" : "OFF", warningSet.ecuProtocol);
+      Serial.printf("[PROTOCOL] Switch detected: new protocol: %d\n", warningSet.ecuProtocol);
 #endif
       protocolTaskRunning = false;
       vTaskDelete(NULL); // End this task
@@ -527,7 +534,7 @@ void startECUTask() {
   }
   
   // Start appropriate task based on settings
-  if (!warningSet.canBusEnabled || warningSet.ecuProtocol == 0) {
+  if (warningSet.ecuProtocol == 0) {
     // Speeduino Serial Protocol
 #ifdef DEBUG
     Serial.println("[PROTOCOL] Starting Speeduino task (Serial)");
@@ -550,16 +557,17 @@ void startECUTask() {
 
 void checkAndSwitchProtocol() {
   static int lastProtocol = -1;
-  static bool lastCanBusState = false;
   
   // Check if protocol has changed
-  if (warningSet.ecuProtocol != lastProtocol || warningSet.canBusEnabled != lastCanBusState) {
+  if (warningSet.ecuProtocol != lastProtocol) {
 #ifdef DEBUG
-    Serial.printf("[PROTOCOL] Settings changed - CAN: %s, Protocol: %d (was %d)\n", 
-                 warningSet.canBusEnabled ? "ON" : "OFF", warningSet.ecuProtocol, lastProtocol);
+    Serial.printf("[PROTOCOL] Settings changed - Protocol: %d (was %d)\n", 
+                 warningSet.ecuProtocol, lastProtocol);
 #endif
     lastProtocol = warningSet.ecuProtocol;
-    lastCanBusState = warningSet.canBusEnabled;
+    
+    // Small delay to ensure preferences are fully committed to flash
+    delay(100);
     
     // Restart ECU task with new protocol
     startECUTask();
@@ -574,6 +582,10 @@ void fastUpdate()
 #endif
     if (xSemaphoreTake(uiMutex, portMAX_DELAY) == pdTRUE)
     {
+      if (ui_mainScreen == NULL) {
+        xSemaphoreGive(uiMutex);
+        return;
+      }
       // RPM
       if (myData.rpm != old_myData.rpm)
       {
@@ -833,7 +845,7 @@ void slowUpdate()
           if (protocolRunning && currentProtocol >= 0) {
             const char* protocolName = getProtocolName(currentProtocol);
             lv_label_set_text(ui_protocolVal, protocolName);
-            lv_obj_set_style_text_color(ui_protocolVal, lv_color_hex(0x00FF00), LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_text_color(ui_protocolVal, lv_color_hex(0xFFFF00), LV_PART_MAIN | LV_STATE_DEFAULT);
           } else if (currentProtocol >= 0) {
             // Protocol selected but not running yet
             const char* protocolName = getProtocolName(currentProtocol);
@@ -843,7 +855,7 @@ void slowUpdate()
             lv_obj_set_style_text_color(ui_protocolVal, lv_color_hex(0xFFFF00), LV_PART_MAIN | LV_STATE_DEFAULT);
           } else {
             lv_label_set_text(ui_protocolVal, "No Protocol");
-            lv_obj_set_style_text_color(ui_protocolVal, lv_color_hex(0xFF0000), LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_text_color(ui_protocolVal, lv_color_hex(0xFFFF00), LV_PART_MAIN | LV_STATE_DEFAULT);
           }
         }
         
@@ -860,6 +872,13 @@ void slowUpdate()
 void getWarningsSet()
 {
   preferences.begin("warn", true);
+  
+  // Load protocol first to debug
+  int savedProtocol = preferences.getInt("ecuProto", DEF_ECU_PROTOCOL);
+#ifdef DEBUG
+  Serial.printf("[SETTINGS] Loading settings - saved protocol: %d, current: %d\n", savedProtocol, warningSet.ecuProtocol);
+#endif
+  
   warningSet.rpm = preferences.getInt("rpm", DEF_WARN_RPM);
   warningSet.iat = preferences.getInt("iat", DEF_WARN_IAT);
   warningSet.clt = preferences.getInt("clt", DEF_WARN_CLT);
@@ -868,13 +887,11 @@ void getWarningsSet()
   warningSet.fuelPress = preferences.getInt("fuelP", DEF_WARN_FUEL_P);
   warningSet.vBatt = preferences.getFloat("vBatt", DEF_WARN_VBATT);
   warningSet.isTurbo = preferences.getBool("turbo", DEF_IS_TURBO);
-  warningSet.canBusEnabled = preferences.getBool("canBus", DEF_CAN_BUS_ENABLED);
   warningSet.ecuProtocol = preferences.getInt("ecuProto", DEF_ECU_PROTOCOL);
   preferences.end();
 #ifdef DEBUG
-  Serial.printf("[SETTINGS] Loaded - RPM: %d, CLT: %d, IAT: %d, CAN Bus: %s, Protocol: %d\n",
-                warningSet.rpm, warningSet.clt, warningSet.iat,
-                warningSet.canBusEnabled ? "ON" : "OFF", warningSet.ecuProtocol);
+  Serial.printf("[SETTINGS] Loaded - RPM: %d, CLT: %d, IAT: %d, Protocol: %d (from EEPROM)\n",
+                warningSet.rpm, warningSet.clt, warningSet.iat, warningSet.ecuProtocol);
   Serial.printf("[SETTINGS] Oil T: %d, Oil P: %d, Fuel P: %d, vBatt: %.1f, Turbo: %s\n",
                 warningSet.oilTemp, warningSet.oilPress, warningSet.fuelPress, 
                 warningSet.vBatt, warningSet.isTurbo ? "YES" : "NO");
@@ -884,10 +901,14 @@ void getWarningsSet()
 void updateWarningsSet()
 {
 #ifdef DEBUG
-  Serial.println("[SETTINGS] Saving settings...");
+  Serial.printf("[SETTINGS] Saving settings... current protocol: %d\n", warningSet.ecuProtocol);
 #endif
 
   preferences.begin("warn", false);
+
+#ifdef DEBUG
+  Serial.printf("[DEBUG] After preferences.begin - protocol: %d\n", warningSet.ecuProtocol);
+#endif
 
   if (warningSet.rpm != preferences.getInt("rpm", DEF_WARN_RPM))
   {
@@ -896,6 +917,10 @@ void updateWarningsSet()
     Serial.printf("[SETTINGS] Saved RPM: %d\n", warningSet.rpm);
 #endif
   }
+  
+#ifdef DEBUG
+  Serial.printf("[DEBUG] After RPM save - protocol: %d\n", warningSet.ecuProtocol);
+#endif
   if (warningSet.iat != preferences.getInt("iat", DEF_WARN_IAT))
   {
     preferences.putInt("iat", warningSet.iat);
@@ -945,24 +970,30 @@ void updateWarningsSet()
     Serial.printf("[SETTINGS] Saved Turbo: %s\n", warningSet.isTurbo ? "YES" : "NO");
 #endif
   }
-  if (warningSet.canBusEnabled != preferences.getBool("canBus", DEF_CAN_BUS_ENABLED))
-  {
-    preferences.putBool("canBus", warningSet.canBusEnabled);
-#ifdef DEBUG
-    Serial.printf("[SETTINGS] Saved CAN Bus: %s\n", warningSet.canBusEnabled ? "ON" : "OFF");
-#endif
-  }
   if (warningSet.ecuProtocol != preferences.getInt("ecuProto", DEF_ECU_PROTOCOL))
   {
+#ifdef DEBUG
+    Serial.printf("[DEBUG] About to save protocol - current: %d, EEPROM: %d\n", 
+                 warningSet.ecuProtocol, preferences.getInt("ecuProto", DEF_ECU_PROTOCOL));
+#endif
     preferences.putInt("ecuProto", warningSet.ecuProtocol);
 #ifdef DEBUG
     Serial.printf("[SETTINGS] Saved ECU Protocol: %d\n", warningSet.ecuProtocol);
+    Serial.printf("[DEBUG] After protocol save - warningSet.ecuProtocol: %d\n", warningSet.ecuProtocol);
 #endif
   }
+  
+#ifdef DEBUG
+  Serial.printf("[DEBUG] Before preferences.end - protocol: %d\n", warningSet.ecuProtocol);
+#endif
+  
   preferences.end();
   
-  // Check if protocol switching is needed
-  checkAndSwitchProtocol();
+#ifdef DEBUG
+  Serial.printf("[SETTINGS] Settings saved successfully - protocol now: %d\n", warningSet.ecuProtocol);
+#endif
+  
+  // Only switch protocol if explicitly called (not on every save)
 }
 
 void preInitWarnScreen(bool def)
@@ -993,30 +1024,14 @@ void preInitWarnScreen(bool def)
 #endif
   }
   
-  // Initialize CAN Bus switch
-  if (ui_canBusSwitch != NULL) {
-    if (warningSet.canBusEnabled)
-    {
-      lv_obj_add_state(ui_canBusSwitch, LV_STATE_CHECKED);
-#ifdef DEBUG
-      Serial.printf("[UI] CAN Bus switch: ON (Protocol: %d)\n", warningSet.ecuProtocol);
-#endif
-    }
-    else
-    {
-      lv_obj_clear_state(ui_canBusSwitch, LV_STATE_CHECKED);
-#ifdef DEBUG
-      Serial.println("[UI] CAN Bus switch: OFF (Speeduino Serial)");
-#endif
-    }
-  }
+  // Protocol selection handled by dedicated buttons - no CAN switch
   
   // Update protocol selection visibility and buttons
   updateProtocolSelectionVisibility();
   
 #ifdef DEBUG
   Serial.printf("[UI] Warning screen initialized - Protocol will be: %s\n", 
-               !warningSet.canBusEnabled ? "Speeduino Serial" : 
+               warningSet.ecuProtocol == 0 ? "Speeduino Serial" : 
                (warningSet.ecuProtocol == 1 ? "Haltech CAN" : 
                 (warningSet.ecuProtocol == 2 ? "RusEFI CAN" : "Unknown")));
 #endif
@@ -1073,33 +1088,68 @@ void setNA()
 
 void updateProtocolSelectionVisibility()
 {
-  // Show/hide ECU protocol selection based on CAN bus setting
+  // Always show all protocol selection buttons in bottom row
 #ifdef DEBUG
   Serial.printf("[UI] Updating protocol visibility - CAN: %s, Protocol: %d\n", 
-               warningSet.canBusEnabled ? "ON" : "OFF", warningSet.ecuProtocol);
+               warningSet.ecuProtocol != 0 ? "ON" : "OFF", warningSet.ecuProtocol);
+  Serial.printf("[UI] All protocol buttons will be visible in bottom row\n");
 #endif
   
-  if (warningSet.canBusEnabled) {
-    // Show protocol selection buttons
-    if (ui_ecuProtocolLabel != NULL) lv_obj_clear_flag(ui_ecuProtocolLabel, LV_OBJ_FLAG_HIDDEN);
-    if (ui_haltechProtocolButton != NULL) lv_obj_clear_flag(ui_haltechProtocolButton, LV_OBJ_FLAG_HIDDEN);
-    if (ui_haltechProtocolLabel != NULL) lv_obj_clear_flag(ui_haltechProtocolLabel, LV_OBJ_FLAG_HIDDEN);
-    if (ui_rusefiProtocolButton != NULL) lv_obj_clear_flag(ui_rusefiProtocolButton, LV_OBJ_FLAG_HIDDEN);
-    if (ui_rusefiProtocolLabel != NULL) lv_obj_clear_flag(ui_rusefiProtocolLabel, LV_OBJ_FLAG_HIDDEN);
-    updateProtocolButtons();
-  } else {
-    // Hide protocol selection buttons
-    if (ui_ecuProtocolLabel != NULL) lv_obj_add_flag(ui_ecuProtocolLabel, LV_OBJ_FLAG_HIDDEN);
-    if (ui_haltechProtocolButton != NULL) lv_obj_add_flag(ui_haltechProtocolButton, LV_OBJ_FLAG_HIDDEN);
-    if (ui_haltechProtocolLabel != NULL) lv_obj_add_flag(ui_haltechProtocolLabel, LV_OBJ_FLAG_HIDDEN);
-    if (ui_rusefiProtocolButton != NULL) lv_obj_add_flag(ui_rusefiProtocolButton, LV_OBJ_FLAG_HIDDEN);
-    if (ui_rusefiProtocolLabel != NULL) lv_obj_add_flag(ui_rusefiProtocolLabel, LV_OBJ_FLAG_HIDDEN);
-    // When CAN is off, force Speeduino protocol (serial)
-    warningSet.ecuProtocol = 0;
+  // Always show all protocol selection buttons (redesigned UI)
+  if (ui_ecuProtocolLabel != NULL) {
+    lv_obj_clear_flag(ui_ecuProtocolLabel, LV_OBJ_FLAG_HIDDEN);
+#ifdef DEBUG
+    Serial.println("[UI] ECU Protocol Label: VISIBLE");
+#endif
   }
+  
+  if (ui_speeduinoProtocolButton != NULL) {
+    lv_obj_clear_flag(ui_speeduinoProtocolButton, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(ui_speeduinoProtocolButton, LV_OBJ_FLAG_CLICKABLE);
+#ifdef DEBUG
+    Serial.println("[UI] Speeduino Button: VISIBLE & CLICKABLE");
+#endif
+  }
+  
+  if (ui_haltechProtocolButton != NULL) {
+    lv_obj_clear_flag(ui_haltechProtocolButton, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(ui_haltechProtocolButton, LV_OBJ_FLAG_CLICKABLE);
+#ifdef DEBUG
+    Serial.println("[UI] Haltech Button: VISIBLE & CLICKABLE");
+#endif
+  }
+  
+  if (ui_haltechProtocolLabel != NULL) {
+    lv_obj_clear_flag(ui_haltechProtocolLabel, LV_OBJ_FLAG_HIDDEN);
+#ifdef DEBUG
+    Serial.println("[UI] Haltech Label: VISIBLE");
+#endif
+  }
+  
+  if (ui_rusefiProtocolButton != NULL) {
+    lv_obj_clear_flag(ui_rusefiProtocolButton, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(ui_rusefiProtocolButton, LV_OBJ_FLAG_CLICKABLE);
+#ifdef DEBUG
+    Serial.println("[UI] RusEFI Button: VISIBLE & CLICKABLE");
+#endif
+  }
+  
+  if (ui_rusefiProtocolLabel != NULL) {
+    lv_obj_clear_flag(ui_rusefiProtocolLabel, LV_OBJ_FLAG_HIDDEN);
+#ifdef DEBUG
+    Serial.println("[UI] RusEFI Label: VISIBLE");
+#endif
+  }
+  
+  // Update protocol button states/colors
+  updateProtocolButtons();
   
   // Check if protocol needs to be switched
   checkAndSwitchProtocol();
+  
+#ifdef DEBUG
+  Serial.println("[UI] All protocol buttons are now visible and clickable");
+#endif
 }
 
 void updateProtocolButtons()
@@ -1396,7 +1446,7 @@ void setEngCamS(int cams)
 // Protocol status functions
 int getCurrentProtocol()
 {
-  return currentActiveProtocol;
+  return warningSet.ecuProtocol;  // Return actual protocol setting
 }
 
 const char* getProtocolName(int protocol)

@@ -50,7 +50,6 @@ void vBattWarnSetPlus(lv_event_t * e);
 void vBattWarnSetMinus(lv_event_t * e);
 void setIsTurbo(lv_event_t * e);
 void setIsNaturalA(lv_event_t * e);
-void setCanBusEnabled(lv_event_t * e);
 void setHaltechProtocol(lv_event_t * e);
 void setRusEFIProtocol(lv_event_t * e);
 void saveWarnSet(lv_event_t * e);

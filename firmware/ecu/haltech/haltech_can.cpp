@@ -125,7 +125,7 @@ void TaskHaltechCANReceiver(void *pvParameters) {
     uint8_t length;
     bool extended;
 
-    getWarningsSet();
+    // Settings already loaded in memory - don't reload to avoid race condition
     changeMapWidget = true;
     canEngineConfig = false;
     checkEngineConfig = false; // Haltech doesn't use engine config broadcast

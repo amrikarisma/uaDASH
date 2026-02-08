@@ -8,6 +8,7 @@
 #include <Preferences.h>
 #include "build_info.h"
 #include "can_common.h"
+#include "lvgl.h" // For lv_event_t
 
 #ifdef ECU_SPEEDUINO
 //#include "ecu/speeduino/speeduino_comm.h" // Temporarily commented out
@@ -37,8 +38,7 @@
 #define DEF_WARN_IAT 40
 #define DEF_WARN_VBATT 12.5
 #define DEF_IS_TURBO false
-#define DEF_CAN_BUS_ENABLED true
-#define DEF_ECU_PROTOCOL 1  // 0=Speeduino, 1=Haltech, 2=RusEFI
+#define DEF_ECU_PROTOCOL 0  // 0=Speeduino Serial, 1=Haltech CAN, 2=RusEFI CAN - Default to Speeduino
 
 
 typedef struct struct_message {
@@ -77,8 +77,7 @@ typedef struct warning_set {
   int fuelPress;
   bool isTurbo;
   float vBatt;
-  bool canBusEnabled;   // CAN bus on/off toggle
-  int ecuProtocol;      // 0=Speeduino Serial, 1=Haltech 1Mbit, 2=RusEFI 500Mbit
+  int ecuProtocol;      // 0=Speeduino Serial, 1=Haltech CAN 1Mbit, 2=RusEFI CAN 500Mbit
 } warning_set;
 
 typedef struct engine_set {
@@ -87,13 +86,13 @@ typedef struct engine_set {
   uint8_t camshape;
 } engine_set;
 
-volatile static struct_message myData;
-volatile static struct_message old_myData;
-volatile static warning_set warningSet;
-volatile static engine_set engineConfig;
-volatile static bool changeMapWidget;
-volatile static bool canEngineConfig;
-volatile static bool checkEngineConfig;
+extern struct_message myData;
+extern struct_message old_myData;
+extern warning_set warningSet;
+extern engine_set engineConfig;
+extern bool changeMapWidget;
+extern bool canEngineConfig;
+extern bool checkEngineConfig;
 
 extern ESP32S3_TWAI can;
 extern Preferences preferences;
@@ -127,6 +126,14 @@ extern "C" {
   void setNA();
   void updateProtocolSelectionVisibility();
   void updateProtocolButtons();
+  
+  // Protocol selection functions
+  void setSpeeduinoProtocol(lv_event_t *e);
+  void setHaltechProtocol(lv_event_t *e);
+  void setRusEFIProtocol(lv_event_t *e);
+  void checkAndSwitchProtocol();
+  void startECUTask();
+  
   void rpmWarnSet(bool up);
   void cltWarnSet(bool up);
   void iatWarnSet(bool up);

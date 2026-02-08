@@ -92,7 +92,7 @@ void TaskRusEFICANReceiver(void *pvParameters) {
     uint8_t length;
     bool extended;
 
-    getWarningsSet();
+    // Settings already loaded in memory - don't reload to avoid race condition
     changeMapWidget = true;
     canEngineConfig = false;
     checkEngineConfig = true;
