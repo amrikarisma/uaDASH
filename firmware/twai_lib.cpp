@@ -42,7 +42,8 @@ bool ESP32S3_TWAI::init(gpio_num_t txPin, gpio_num_t rxPin,
   if (err != ESP_OK)
   {
 #ifdef DEBUG
-    Serial.println("Failed to install TWAI driver");
+    Serial.printf("Failed to install TWAI driver: 0x%X\n", err);
+    Serial.printf("TX: %d, RX: %d\n", txPin, rxPin);
 #endif
     return false;
   }
@@ -56,6 +57,10 @@ bool ESP32S3_TWAI::init(gpio_num_t txPin, gpio_num_t rxPin,
     twai_driver_uninstall();
     return false;
   }
+
+#ifdef DEBUG
+  Serial.printf("[TWAI] ✅ Initialized successfully - TX: %d, RX: %d\n", txPin, rxPin);
+#endif
 
   _initialized = true;
   return true;

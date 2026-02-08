@@ -22,7 +22,11 @@
 #error "Please choose LCD type in config.h"
 #endif
 
-#define CAN_BAUDRATE    TWAI_TIMING_CONFIG_500KBITS()
+#define CAN_BAUDRATE_500K    TWAI_TIMING_CONFIG_500KBITS()
+#define CAN_BAUDRATE_1M      TWAI_TIMING_CONFIG_1MBITS()
+
+// Default baudrate (RusEFI = 500k, Haltech = 1M)
+#define CAN_BAUDRATE_DEFAULT CAN_BAUDRATE_500K
 
 #define CAN_FILTER_CODE 0x20000000U << 3
 #define CAN_FILTER_MASK 0x007FFFFFU << 3
@@ -39,7 +43,7 @@ public:
     // Initialize TWAI controller
     bool init(gpio_num_t txPin = (gpio_num_t)CAN_TX_PIN,
               gpio_num_t rxPin = (gpio_num_t)CAN_RX_PIN,
-              twai_timing_config_t timing = CAN_BAUDRATE,
+              twai_timing_config_t timing = CAN_BAUDRATE_DEFAULT,
               twai_mode_t mode = TWAI_MODE,
               bool useFilter = false,
               uint32_t acceptanceCode = CAN_FILTER_CODE,

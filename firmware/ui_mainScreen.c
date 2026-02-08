@@ -962,35 +962,18 @@ void ui_mainScreen_screen_init(void) {
   lv_obj_set_style_text_opa(ui_LabelFuelLevelE, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_font(ui_LabelFuelLevelE, &ui_font_FontIndicatorLabel, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-  // Protocol status label
-  ui_protocolLabel = lv_label_create(ui_mainScreen);
-  lv_obj_set_width(ui_protocolLabel, 90);
-  lv_obj_set_height(ui_protocolLabel, 16);
-  lv_obj_set_x(ui_protocolLabel, 16);
-  lv_obj_set_y(ui_protocolLabel, 447);
-  lv_label_set_long_mode(ui_protocolLabel, LV_LABEL_LONG_CLIP);
-  lv_label_set_text(ui_protocolLabel, "Protocol:");
-  lv_obj_set_style_text_color(ui_protocolLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_text_opa(ui_protocolLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_text_align(ui_protocolLabel, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_text_font(ui_protocolLabel, &ui_font_FontLabel, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_bg_grad_color(ui_protocolLabel, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_bg_main_stop(ui_protocolLabel, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_bg_grad_stop(ui_protocolLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_bg_grad_dir(ui_protocolLabel, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
-
   // Protocol status value
   ui_protocolVal = lv_label_create(ui_mainScreen);
   lv_obj_set_width(ui_protocolVal, 120);
   lv_obj_set_height(ui_protocolVal, 16);
-  lv_obj_set_x(ui_protocolVal, 110);
-  lv_obj_set_y(ui_protocolVal, 447);
+  lv_obj_set_x(ui_protocolVal, 10);
+  lv_obj_set_y(ui_protocolVal, 10);
   lv_label_set_long_mode(ui_protocolVal, LV_LABEL_LONG_CLIP);
-  lv_label_set_text(ui_protocolVal, "Detecting...");
-  lv_obj_set_style_text_color(ui_protocolVal, lv_color_hex(0x00FF00), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_label_set_text(ui_protocolVal, "Initializing...");
+  lv_obj_set_style_text_color(ui_protocolVal, lv_color_hex(0xFFFF00), LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_opa(ui_protocolVal, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_align(ui_protocolVal, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_text_font(ui_protocolVal, &ui_font_FontIndicator, LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_text_font(ui_protocolVal, &ui_font_FontLabel, LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_bg_grad_color(ui_protocolVal, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_bg_main_stop(ui_protocolVal, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_bg_grad_stop(ui_protocolVal, 255, LV_PART_MAIN | LV_STATE_DEFAULT);

@@ -193,8 +193,11 @@ void setCanBusEnabled(lv_event_t *e) {
   updateProtocolSelectionVisibility();
   updateProtocolButtons();
   
+  // Immediate save like turbo toggle
+  updateWarningsSet();
+  
 #ifdef DEBUG
-  Serial.printf("CAN Bus toggled: %s\n", warningSet.canBusEnabled ? "ON" : "OFF");
+  Serial.printf("CAN Bus toggled: %s (saved immediately)\n", warningSet.canBusEnabled ? "ON" : "OFF");
 #endif
 }
 

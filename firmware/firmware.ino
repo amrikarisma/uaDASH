@@ -12,7 +12,12 @@ void setup(void) {
 
 #ifdef DEBUG
   Serial.begin(115200);
-  Serial.println("Setup starting");
+  delay(1000); // Give serial time to initialize
+  Serial.println();
+  Serial.println("================================");
+  Serial.println("ESP32-S3 uaDASH Starting...");
+  Serial.printf("Free heap: %d bytes\n", ESP.getFreeHeap());
+  Serial.println("================================");
 #endif
 
   mutex_init();
@@ -70,18 +75,43 @@ void setup(void) {
 #endif
       xTaskCreatePinnedToCore(TaskHaltechCANReceiver, "TaskHaltechCANReceiver", 4 * 1024, NULL, 1, NULL, 0);
     }
+    
+    // Note: TaskHeartbeat now managed by individual CAN tasks
+    // RusEFI creates heartbeat task, Haltech doesn't need it
+#ifdef DEBUG
+    Serial.println("CAN tasks started - Heartbeat will be managed per protocol");
+#endif
   }
-  
-  xTaskCreatePinnedToCore(TaskHeartbeat, "TaskHeartbeat", 2 * 1024, NULL, 1, NULL, 0);
 
   ui_init();
+  
+  // Initialize protocol status display after UI is ready
+  initializeProtocolStatus();
 
 #ifdef DEBUG
-  Serial.println("Setup done");
+  Serial.println("================================");
+  Serial.println("✅ Setup completed successfully!");
+  Serial.printf("Free heap after init: %d bytes\n", ESP.getFreeHeap());
+  Serial.printf("Protocol Status - Active: %d (%s), Running: %s\n", 
+                getCurrentProtocol(), getProtocolName(getCurrentProtocol()), 
+                isProtocolActive() ? "YES" : "NO");
+  Serial.println("Ready for operation...");
+  Serial.println("================================");
 #endif
 }
 
 void loop(void) {
+  // Check for heap corruption that could cause boot loops
+  static unsigned long lastHeapCheck = 0;
+  if (millis() - lastHeapCheck > 10000) { // Check every 10 seconds
+    if (ESP.getFreeHeap() < 10000) {
+#ifdef DEBUG
+      Serial.printf("⚠️  Low heap warning: %d bytes\n", ESP.getFreeHeap());
+#endif
+    }
+    lastHeapCheck = millis();
+  }
+  
   if (xSemaphoreTake(uiMutex, portMAX_DELAY) == pdTRUE) {
     lv_timer_handler();
     xSemaphoreGive(uiMutex);

@@ -5,22 +5,8 @@
 
 #include "ui.h"
 
-// Forward declarations for types and functions used in this file
-typedef struct warning_set {
-  int rpm;
-  int clt;
-  int iat;
-  int oilTemp;
-  int oilPress;
-  int fuelPress;
-  bool isTurbo;
-  float vBatt;
-  bool canBusEnabled;   // CAN bus on/off toggle
-  int ecuProtocol;      // 0=Speeduino Serial, 1=Haltech 1Mbit, 2=RusEFI 500Mbit
-} warning_set;
-
-// External reference to global variable
-extern volatile warning_set warningSet;
+// Include C-compatible interface for updater functions
+#include "c_interface.h"
 
 // Function declarations
 void updateProtocolButtonColors();
@@ -121,7 +107,7 @@ void ui_event_canBusSwitch(lv_event_t * e)
     lv_obj_t * target = lv_event_get_target(e);
 
     if(event_code == LV_EVENT_VALUE_CHANGED) {
-        setCanBusEnabled(e);
+        setCanBusEnabled_C(e);
         updateProtocolButtonColors();
     }
 }
@@ -131,7 +117,7 @@ void ui_event_haltechProtocolButton(lv_event_t * e)
     lv_event_code_t event_code = lv_event_get_code(e);
 
     if(event_code == LV_EVENT_CLICKED) {
-        setHaltechProtocol(e);
+        setHaltechProtocol_C(e);
         updateProtocolButtonColors();
     }
 }
@@ -141,7 +127,7 @@ void ui_event_rusefiProtocolButton(lv_event_t * e)
     lv_event_code_t event_code = lv_event_get_code(e);
 
     if(event_code == LV_EVENT_CLICKED) {
-        setRusEFIProtocol(e);
+        setRusEFIProtocol_C(e);
         updateProtocolButtonColors();
     }
 }
@@ -151,7 +137,7 @@ void ui_event_rpmWarnButtonPlus(lv_event_t * e)
     lv_event_code_t event_code = lv_event_get_code(e);
 
     if(event_code == LV_EVENT_CLICKED) {
-        rpmWarnSetPlus(e);
+        rpmWarnSetPlus_C(e);
     }
 }
 
@@ -160,7 +146,7 @@ void ui_event_rpmWarnButtonMinus(lv_event_t * e)
     lv_event_code_t event_code = lv_event_get_code(e);
 
     if(event_code == LV_EVENT_CLICKED) {
-        rpmWarnSetMinus(e);
+        rpmWarnSetMinus_C(e);
     }
 }
 
@@ -1171,7 +1157,8 @@ void ui_settingsScreen_screen_destroy(void)
 
 // Function to update protocol button colors based on active protocol
 void updateProtocolButtonColors() {
-    // warningSet is already declared as extern at top of file
+    // Use C-compatible functions to get warning set state
+    getWarningsSet_C();
     
     if(!ui_haltechProtocolButton || !ui_rusefiProtocolButton) return;
     
@@ -1180,10 +1167,11 @@ void updateProtocolButtonColors() {
     lv_obj_set_style_bg_color(ui_rusefiProtocolButton, lv_color_hex(0x808080), LV_PART_MAIN | LV_STATE_DEFAULT);
     
     // Set active protocol to green
-    if(warningSet.canBusEnabled) {
-        if(warningSet.ecuProtocol == 1) { // Haltech
+    if(getWarningSetCanBusEnabled_C()) {
+        int protocol = getWarningSetEcuProtocol_C();
+        if(protocol == 1) { // Haltech
             lv_obj_set_style_bg_color(ui_haltechProtocolButton, lv_color_hex(0x32A41B), LV_PART_MAIN | LV_STATE_DEFAULT);
-        } else if(warningSet.ecuProtocol == 2) { // RusEFI
+        } else if(protocol == 2) { // RusEFI
             lv_obj_set_style_bg_color(ui_rusefiProtocolButton, lv_color_hex(0x32A41B), LV_PART_MAIN | LV_STATE_DEFAULT);
         }
     }
@@ -1191,17 +1179,38 @@ void updateProtocolButtonColors() {
 
 // Function to initialize UI with saved data
 void initializeSettingsUI() {
-    // warningSet is already declared as extern at top of file
+    // Load latest settings from preferences
+    getWarningsSet_C();
     
-    if(!ui_canBusSwitch) return;
+    // Initialize CAN bus switch
+    if(ui_canBusSwitch) {
+        if(getWarningSetCanBusEnabled_C()) {
+            lv_obj_add_state(ui_canBusSwitch, LV_STATE_CHECKED);
+        } else {
+            lv_obj_clear_state(ui_canBusSwitch, LV_STATE_CHECKED);
+        }
+    }
     
-    // Set CAN bus switch state
-    if(warningSet.canBusEnabled) {
-        lv_obj_add_state(ui_canBusSwitch, LV_STATE_CHECKED);
-    } else {
-        lv_obj_clear_state(ui_canBusSwitch, LV_STATE_CHECKED);
+    // Initialize turbo switch (missing in original code)
+    if(ui_turboSwitch) {
+        // Note: We would need another C-compatible function for turbo state
+        // For now, leave as is until we add getTurboState_C()
+        // if(warningSet.isTurbo) {
+        //     lv_obj_add_state(ui_turboSwitch, LV_STATE_CHECKED);
+        // } else {
+        //     lv_obj_clear_state(ui_turboSwitch, LV_STATE_CHECKED);
+        // }
     }
     
     // Update protocol button colors
     updateProtocolButtonColors();
+    
+    // Update protocol selection visibility
+    updateProtocolSelectionVisibility_C();
+    
+#ifdef DEBUG
+    printf("[UI] Settings initialized - CAN: %s, Protocol: %d\n", 
+                  getWarningSetCanBusEnabled_C() ? "ON" : "OFF",
+                  getWarningSetEcuProtocol_C());
+#endif
 }

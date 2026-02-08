@@ -66,8 +66,8 @@ void TaskSpeeduinoReceiver(void *pvParameters) {
 
 #ifdef DEBUG
     Serial.println("[SPEEDUINO] TaskSpeeduinoReceiver started - Serial Protocol Active");
-    Serial.printf("[PROTOCOL] Current: Speeduino (0), CAN Bus: %s\n", 
-                 warningSet.canBusEnabled ? "ON" : "OFF");
+    Serial.printf("[PROTOCOL] Set active protocol: Speeduino (0), Task running: %s\n", 
+                 protocolTaskRunning ? "YES" : "NO");
 #endif
 
     // Initialize Speeduino ECU communication
@@ -137,22 +137,69 @@ void TaskSpeeduinoReceiver(void *pvParameters) {
 
 void TaskHeartbeat(void *pvParameters)
 {
-  // uint8_t data[] = { 0x66, 0x00, 0x55, 0xAA, 0x00 };
+  // Only run heartbeat for RusEFI protocol (protocol 2)
+  // Haltech doesn't need heartbeat - it's receive-only  
+  if (!warningSet.canBusEnabled || warningSet.ecuProtocol != 2) {
+#ifdef DEBUG
+    Serial.println("[HEARTBEAT] Not needed for this protocol - task ending");
+#endif
+    vTaskDelete(NULL);
+    return;
+  }
+  
+  // Wait longer for CAN bus to be properly initialized by RusEFI task
+  vTaskDelay(pdMS_TO_TICKS(5000));
+  
   uint8_t data[] = {(uint8_t)bench_test_magic_numbers_e::BENCH_HEADER, 0x00, 0x55, 0xAA, 0x00};
   uint8_t countHeartbeat = 0;
   uint32_t error_count = 0;
+  uint32_t success_count = 0;
+  unsigned long lastStatusReport = 0;
+  
+#ifdef DEBUG
+  Serial.println("[HEARTBEAT] Task started - RusEFI heartbeat active");
+#endif
+  
   while (1)
   {
+    // Double-check protocol hasn't changed
+    if (!warningSet.canBusEnabled || warningSet.ecuProtocol != 2) {
+#ifdef DEBUG
+      Serial.println("[HEARTBEAT] Protocol changed - ending task");
+#endif
+      vTaskDelete(NULL);
+    }
+    
     data[4] = countHeartbeat;
-    // 0x77000F 0x66 0x00 0x55 0xAA count -- heartbeat
-    // can.send(0x77000F, data, sizeof(data), true);
-    if (false == can.send((uint32_t)bench_test_packet_ids_e::DASH_ALIVE, data, sizeof(data), true))
+    
+    // Send heartbeat message to RusEFI ECU
+    if (can.send((uint32_t)bench_test_packet_ids_e::DASH_ALIVE, data, sizeof(data), true))
+    {
+      success_count++;
+      // Reset error count on successful transmission
+      if (error_count > 0 && success_count % 10 == 0) {
+#ifdef DEBUG
+        Serial.printf("[HEARTBEAT] Recovery - Success: %d, Errors: %d\n", success_count, error_count);
+#endif
+        error_count = 0; // Reset error count after successful recovery
+      }
+    }
+    else
     {
       error_count++;
+      
+      // Report errors less frequently to avoid spam
+      if (millis() - lastStatusReport > 5000) { // Every 5 seconds
 #ifdef DEBUG
-      Serial.printf("TaskHeartbeat error_count: %d\n", error_count);
+        Serial.printf("[HEARTBEAT] ⚠️  CAN send failed - Errors: %d, Success: %d\n", error_count, success_count);
+        if (error_count > 100) {
+          Serial.println("[HEARTBEAT] Possible causes: CAN bus not connected, wrong speed, or no ACK from RusEFI ECU");
+        }
 #endif
+        lastStatusReport = millis();
+      }
     }
+    
     countHeartbeat++;
     vTaskDelay(pdMS_TO_TICKS(PERIOD_HEARTBEAT_MS));
   }
@@ -180,22 +227,35 @@ void TaskCANReceiver(void *pvParameters)
   bool ret = false;
 #ifdef DEBUG
   Serial.println("[RUSEFI] TaskCANReceiver started - RusEFI CAN Protocol Active");
-  Serial.printf("[PROTOCOL] Current: RusEFI (2), CAN Bus: %s\n", 
-               warningSet.canBusEnabled ? "ON" : "OFF");
+  Serial.printf("[PROTOCOL] Set active protocol: RusEFI (2), Task running: %s\n", 
+               protocolTaskRunning ? "YES" : "NO");
 #endif
 
+  // Initialize CAN with RusEFI speed (500kbps)
   while (!ret)
   {
-    ret = can.init();
+    ret = can.init(CAN_TX_PIN, CAN_RX_PIN, CAN_BAUDRATE_500K);
 #ifdef DEBUG
-    Serial.printf("[RUSEFI] can.init : %s\n", ret ? "OK" : "FAIL");
+    Serial.printf("[RUSEFI] can.init (500kbps): %s\n", ret ? "OK" : "FAIL");
 #endif
+    if (!ret) {
+      vTaskDelay(pdMS_TO_TICKS(1000)); // Wait before retry
+    }
   }
 
   ret = can.alertConfigure();
 #ifdef DEBUG
   Serial.printf("[RUSEFI] can.alertConfigure : %s\n", ret ? "OK" : "FAIL");
 #endif
+
+  // Start heartbeat task for RusEFI
+  static TaskHandle_t heartbeatTask = NULL;
+  if (heartbeatTask == NULL) {
+    xTaskCreate(TaskHeartbeat, "HeartbeatTask", 2048, NULL, 1, &heartbeatTask);
+#ifdef DEBUG
+    Serial.println("[RUSEFI] Heartbeat task started");
+#endif
+  }
 
   updateUiFast.attach_ms(PERIOD_FAST_MS, fastUpdate);
   updateUiMid.attach_ms(PERIOD_MID_MS, midUpdate);
@@ -312,21 +372,26 @@ void TaskHaltechCANReceiver(void *pvParameters)
   bool ret = false;
 #ifdef DEBUG
   Serial.println("[HALTECH] TaskHaltechCANReceiver started - Haltech CAN Protocol Active");
-  Serial.printf("[PROTOCOL] Current: Haltech (1), CAN Bus: %s\n", 
-               warningSet.canBusEnabled ? "ON" : "OFF");
+  Serial.printf("[PROTOCOL] Set active protocol: Haltech (1), Task running: %s\n", 
+               protocolTaskRunning ? "YES" : "NO");
 #endif
 
+  // Initialize CAN with Haltech speed (1Mbps)
   while (!ret)
   {
-    ret = can.init();
+    ret = can.init(CAN_TX_PIN, CAN_RX_PIN, CAN_BAUDRATE_1M);
 #ifdef DEBUG
-    Serial.printf("[HALTECH] can.init : %s\n", ret ? "OK" : "FAIL");
+    Serial.printf("[HALTECH] can.init (1Mbps): %s\n", ret ? "OK" : "FAIL");
 #endif
+    if (!ret) {
+      vTaskDelay(pdMS_TO_TICKS(1000)); // Wait before retry
+    }
   }
 
   ret = can.alertConfigure();
 #ifdef DEBUG
   Serial.printf("[HALTECH] can.alertConfigure : %s\n", ret ? "OK" : "FAIL");
+  Serial.println("[HALTECH] No heartbeat needed - receive-only protocol");
 #endif
 
   updateUiFast.attach_ms(PERIOD_FAST_MS, fastUpdate);
@@ -364,57 +429,79 @@ void TaskHaltechCANReceiver(void *pvParameters)
       {
         if (xSemaphoreTake(dataMutex, portMAX_DELAY) == pdTRUE)
         {
-          // Haltech CAN IDs (0x360-0x3E4 range)
+          // Process Haltech data based on ID (corrected implementation)
           switch (id)
           {
-          case 0x360: // RPM and TPS
-            myData.rpm = (data[1] << 8) | data[0];
-            // TPS data in bytes 2-3 if needed
+          case 0x360: {
+            myData.rpm = (data[0] << 8) | data[1];
+            uint16_t map = (data[2] << 8) | data[3];
+            uint16_t tps_raw = (data[4] << 8) | data[5];
+            myData.map = map / 10.0;
+            myData.tps = tps_raw / 10.0;
 #ifdef DEBUG
             if (millis() - lastDebugTime > 4900) {
-              Serial.printf("[HALTECH] CAN 0x360 - RPM: %d\n", myData.rpm);
+              Serial.printf("[HALTECH] CAN 0x360 - RPM: %d, MAP: %.1f, TPS: %.1f\n", myData.rpm, myData.map, myData.tps);
             }
 #endif
             break;
-            
-          case 0x361: // MAP
-            myData.map = ((data[1] << 8) | data[0]) / 10.0; // Convert to kPa
+          }
+          case 0x361: {
+            uint16_t fuel_pressure = (data[0] << 8) | data[1];
+            myData.fuelPress = fuel_pressure / 10.0 - 101.3;
+            uint16_t oil_pressure = (data[2] << 8) | data[3];
+            myData.oilPress = oil_pressure / 10.0 - 101.3;
             break;
-            
-          case 0x372: // AFR
-            myData.afr = ((data[1] << 8) | data[0]) / 1000.0; // Convert to AFR
+          }
+          case 0x368: {
+            uint16_t afr_raw = (data[0] << 8) | data[1];
+            float lambda = afr_raw / 1000.0;
+            myData.afr = lambda * 14.7;
             break;
-            
-          case 0x373: // Coolant Temperature
-            myData.clt = ((data[1] << 8) | data[0]) / 10.0 - 40; // Convert to Celsius
+          }
+          case 0x369: {
+            uint16_t trigger_raw = (data[0] << 8) | data[1];
+            myData.triggerError = trigger_raw;
             break;
-            
-          case 0x374: // Air Temperature
-            myData.iat = ((data[1] << 8) | data[0]) / 10.0 - 40; // Convert to Celsius
+          }
+          case 0x370: {
+            // Vehicle Speed from CAN
+            uint16_t vss_raw = (data[0] << 8) | data[1];
+            myData.speed = vss_raw / 10.0;
             break;
-            
-          case 0x375: // Oil Temperature
-            myData.oilTemp = ((data[1] << 8) | data[0]) / 10.0 - 40; // Convert to Celsius
+          }
+          case 0x372: {
+            uint16_t voltage = (data[0] << 8) | data[1];
+            myData.Vbat = voltage / 10.0;
             break;
-            
-          case 0x376: // Oil Pressure
-            myData.oilPress = ((data[1] << 8) | data[0]) / 10.0; // Convert to kPa
+          }
+          case 0x3E0: {
+            uint16_t clt_raw = (data[0] << 8) | data[1];
+            uint16_t iat_raw = (data[2] << 8) | data[3];
+            float clt_k = clt_raw / 10.0;
+            float iat_k = iat_raw / 10.0;
+            myData.clt = clt_k - 273.15;
+            myData.iat = iat_k - 273.15;
             break;
-            
-          case 0x377: // Fuel Pressure
-            myData.fuelPress = ((data[1] << 8) | data[0]) / 10.0; // Convert to kPa
+          }
+          case 0x3E2: {
+            uint16_t fuel_level_raw = (data[0] << 8) | data[1];
+            myData.fuelLevel = fuel_level_raw / 10.0; // y = x/10
             break;
-            
-          case 0x378: // Battery Voltage
-            myData.Vbat = ((data[1] << 8) | data[0]) / 1000.0; // Convert to V
+          }
+          case 0x3E4: {
+            myData.dfco = (data[1] << 8) | data[4];
+            myData.launch = (data[2] << 8) | data[6];
+            myData.airCon = (data[3] << 8) | data[4];
+            myData.fan = (data[3] << 8) | data[0];
+            myData.rev = (data[2] << 8) | data[5];
             break;
-            
-          case 0x379: // Vehicle Speed
-            myData.speed = ((data[1] << 8) | data[0]) / 10.0; // Convert to km/h
+          }
+          case 0x362: {
+            uint16_t adv_raw = (data[4] << 8) | data[5];
+            myData.adv = adv_raw / 10.0;
             break;
-            
-          case 0x37A: // Fuel Level
-            myData.fuelLevel = ((data[1] << 8) | data[0]) / 10.0; // Convert to %
+          }
+          default:
             break;
           }
           xSemaphoreGive(dataMutex);
@@ -723,19 +810,45 @@ void slowUpdate()
         old_myData.fuelLevel = myData.fuelLevel;
       }
       
-      // Protocol status update
+      // Protocol status update with debug
       static int lastProtocol = -2;  // Initialize to different value to force initial update
-      int currentProtocol = getCurrentProtocol();
-      if (currentProtocol != lastProtocol) {
-        if (isProtocolActive()) {
-          const char* protocolName = getProtocolName(currentProtocol);
-          lv_label_set_text(ui_protocolVal, protocolName);
-          lv_obj_set_style_text_color(ui_protocolVal, lv_color_hex(0x00FF00), LV_PART_MAIN | LV_STATE_DEFAULT);
-        } else {
-          lv_label_set_text(ui_protocolVal, "Detecting...");
-          lv_obj_set_style_text_color(ui_protocolVal, lv_color_hex(0xFFFF00), LV_PART_MAIN | LV_STATE_DEFAULT);
+      static unsigned long lastProtocolUpdate = 0;
+      
+      // Update protocol status every 2 seconds instead of only when changed
+      if (millis() - lastProtocolUpdate > 2000) {
+        int currentProtocol = getCurrentProtocol();
+        bool protocolRunning = isProtocolActive();
+        
+#ifdef DEBUG
+        static int lastDebugProtocol = -99;
+        if (currentProtocol != lastDebugProtocol) {
+          Serial.printf("[PROTOCOL] Current: %d (%s), Running: %s\n", 
+                       currentProtocol, getProtocolName(currentProtocol), 
+                       protocolRunning ? "YES" : "NO");
+          lastDebugProtocol = currentProtocol;
         }
+#endif
+        
+        if (ui_protocolVal) {
+          if (protocolRunning && currentProtocol >= 0) {
+            const char* protocolName = getProtocolName(currentProtocol);
+            lv_label_set_text(ui_protocolVal, protocolName);
+            lv_obj_set_style_text_color(ui_protocolVal, lv_color_hex(0x00FF00), LV_PART_MAIN | LV_STATE_DEFAULT);
+          } else if (currentProtocol >= 0) {
+            // Protocol selected but not running yet
+            const char* protocolName = getProtocolName(currentProtocol);
+            char statusText[50];
+            snprintf(statusText, sizeof(statusText), "%s (Starting)", protocolName);
+            lv_label_set_text(ui_protocolVal, statusText);
+            lv_obj_set_style_text_color(ui_protocolVal, lv_color_hex(0xFFFF00), LV_PART_MAIN | LV_STATE_DEFAULT);
+          } else {
+            lv_label_set_text(ui_protocolVal, "No Protocol");
+            lv_obj_set_style_text_color(ui_protocolVal, lv_color_hex(0xFF0000), LV_PART_MAIN | LV_STATE_DEFAULT);
+          }
+        }
+        
         lastProtocol = currentProtocol;
+        lastProtocolUpdate = millis();
       }
       
       xSemaphoreGive(uiMutex);
@@ -932,23 +1045,29 @@ void setTurbo()
 
   warningSet.isTurbo = true;
   changeMapWidget = true;
+  
+  // Immediate save like CAN bus toggle
+  updateWarningsSet();
 
 #ifdef DEBUG
-  Serial.printf("setIsTurbo > end (isTurbo= %d)\n", warningSet.isTurbo);
+  Serial.printf("setIsTurbo > end (isTurbo= %d) - saved immediately\n", warningSet.isTurbo);
 #endif
 }
 
 void setNA()
 {
 #ifdef DEBUG
-  Serial.printf("setIsNaturalA > end (isTurbo= %d)\n", warningSet.isTurbo);
+  Serial.printf("setIsNaturalA > start (isTurbo= %d)\n", warningSet.isTurbo);
 #endif
 
   warningSet.isTurbo = false;
   changeMapWidget = true;
+  
+  // Immediate save like CAN bus toggle
+  updateWarningsSet();
 
 #ifdef DEBUG
-  Serial.printf("setIsNaturalA > end (isTurbo= %d)\n", warningSet.isTurbo);
+  Serial.printf("setIsNaturalA > end (isTurbo= %d) - saved immediately\n", warningSet.isTurbo);
 #endif
 }
 
@@ -1293,4 +1412,19 @@ const char* getProtocolName(int protocol)
 bool isProtocolActive()
 {
   return protocolTaskRunning;
+}
+
+// Initialize protocol status display
+void initializeProtocolStatus() {
+#ifdef DEBUG
+  Serial.printf("[PROTOCOL] Initializing status display - Protocol: %d, Running: %s\n", 
+               currentActiveProtocol, protocolTaskRunning ? "YES" : "NO");
+#endif
+  
+  // Force protocol status update on next slowUpdate cycle
+  static int lastProtocol = -2; // This will be reset in slowUpdate
+  if (ui_protocolVal) {
+    lv_label_set_text(ui_protocolVal, "Starting...");
+    lv_obj_set_style_text_color(ui_protocolVal, lv_color_hex(0xFFFF00), LV_PART_MAIN | LV_STATE_DEFAULT);
+  }
 }

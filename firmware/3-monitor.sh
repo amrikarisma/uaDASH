@@ -1,0 +1,1 @@
+platformio device monitor --environment waveshare_s3_lcd7 --port /dev/cu.usbmodem5AE71098591 -b 115200    

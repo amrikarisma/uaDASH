@@ -19,7 +19,7 @@
 #endif
 
 #ifdef ECU_HALTECH
-#include "ecu/haltech/haltech_can.h"
+// Haltech functionality integrated into updaters.cpp
 #endif
 
 // Updaters tikers
@@ -152,6 +152,7 @@ extern "C" {
   int getCurrentProtocol();
   const char* getProtocolName(int protocol);
   bool isProtocolActive();
+  void initializeProtocolStatus();
 
 #ifdef __cplusplus
 } /*extern "C"*/
