@@ -898,7 +898,7 @@ void ui_settingsScreen_screen_init(void)
     lv_obj_set_width(ui_turboSwitch, 50);
     lv_obj_set_height(ui_turboSwitch, 25);
     lv_obj_set_x(ui_turboSwitch, -118);
-    lv_obj_set_y(ui_turboSwitch, 40);
+    lv_obj_set_y(ui_turboSwitch, 75);
     lv_obj_set_align(ui_turboSwitch, LV_ALIGN_CENTER);
 
     lv_obj_set_style_bg_color(ui_turboSwitch, lv_color_hex(0xE0FF00), LV_PART_INDICATOR | LV_STATE_CHECKED);
@@ -920,7 +920,7 @@ void ui_settingsScreen_screen_init(void)
 
     // Speeduino Protocol Button
     ui_speeduinoProtocolButton = lv_btn_create(ui_settingsScreen);
-    lv_obj_set_width(ui_speeduinoProtocolButton, 120);
+    lv_obj_set_width(ui_speeduinoProtocolButton, 150);
     lv_obj_set_height(ui_speeduinoProtocolButton, 35);
     lv_obj_set_x(ui_speeduinoProtocolButton, 80);
     lv_obj_set_y(ui_speeduinoProtocolButton, 370);
@@ -943,7 +943,7 @@ void ui_settingsScreen_screen_init(void)
     ui_haltechProtocolButton = lv_btn_create(ui_settingsScreen);
     lv_obj_set_width(ui_haltechProtocolButton, 120);
     lv_obj_set_height(ui_haltechProtocolButton, 35);
-    lv_obj_set_x(ui_haltechProtocolButton, 250);
+    lv_obj_set_x(ui_haltechProtocolButton, 220);
     lv_obj_set_y(ui_haltechProtocolButton, 370);
     lv_obj_add_flag(ui_haltechProtocolButton, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
     lv_obj_clear_flag(ui_haltechProtocolButton, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
@@ -964,7 +964,7 @@ void ui_settingsScreen_screen_init(void)
     ui_rusefiProtocolButton = lv_btn_create(ui_settingsScreen);
     lv_obj_set_width(ui_rusefiProtocolButton, 120);
     lv_obj_set_height(ui_rusefiProtocolButton, 35);
-    lv_obj_set_x(ui_rusefiProtocolButton, 500);
+    lv_obj_set_x(ui_rusefiProtocolButton, 360);
     lv_obj_set_y(ui_rusefiProtocolButton, 370);
     lv_obj_add_flag(ui_rusefiProtocolButton, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
     lv_obj_clear_flag(ui_rusefiProtocolButton, LV_OBJ_FLAG_SCROLLABLE);      /// Flags

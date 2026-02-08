@@ -970,7 +970,7 @@ void ui_mainScreen_screen_init(void) {
   lv_obj_set_y(ui_protocolVal, 10);
   lv_label_set_long_mode(ui_protocolVal, LV_LABEL_LONG_CLIP);
   lv_label_set_text(ui_protocolVal, "Initializing...");
-  lv_obj_set_style_text_color(ui_protocolVal, lv_color_hex(0xFFFF00), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_text_color(ui_protocolVal, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_opa(ui_protocolVal, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_align(ui_protocolVal, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_font(ui_protocolVal, &ui_font_FontLabel, LV_PART_MAIN | LV_STATE_DEFAULT);

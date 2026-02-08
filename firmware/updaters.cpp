@@ -587,7 +587,7 @@ void fastUpdate()
         return;
       }
       // RPM
-      if (myData.rpm != old_myData.rpm)
+      if (ui_rpmVal0 && ui_rpmBar0 && myData.rpm != old_myData.rpm)
       {
         if (myData.rpm == 0)
         {
@@ -611,7 +611,7 @@ void fastUpdate()
         old_myData.rpm = myData.rpm;
       }
       // MAP
-      if (myData.map != old_myData.map)
+      if (ui_mapBar0 && ui_mapVal0 && myData.map != old_myData.map)
       {
         if (warningSet.isTurbo)
         {
@@ -634,7 +634,7 @@ void fastUpdate()
         old_myData.map = myData.map;
       }
       // AFR
-      if (myData.afr != old_myData.afr)
+      if (ui_afrBar0 && ui_afrVal0 && myData.afr != old_myData.afr)
       {
         int l_bar = myData.afr * 10 - 150;
         lv_bar_set_value(ui_afrBar0, l_bar, LV_ANIM_OFF);
@@ -670,13 +670,13 @@ void midUpdate()
     if (xSemaphoreTake(uiMutex, portMAX_DELAY) == pdTRUE)
     {
       // VSS
-      if (myData.speed != old_myData.speed)
+      if (ui_speedVal0 && myData.speed != old_myData.speed)
       {
         lv_label_set_text_fmt(ui_speedVal0, "%d", myData.speed);
         old_myData.speed = myData.speed;
       }
       // OIL Press
-      if (myData.oilPress != old_myData.oilPress)
+      if (ui_oilPressBar0 && ui_oilPressVal0 && myData.oilPress != old_myData.oilPress)
       {
         lv_bar_set_value(ui_oilPressBar0, myData.oilPress, LV_ANIM_ON);
         lv_label_set_text_fmt(ui_oilPressVal0, "%.1f", myData.oilPress / 100);
@@ -691,7 +691,7 @@ void midUpdate()
         old_myData.oilPress = myData.oilPress;
       }
       // Fuel Press
-      if (myData.fuelPress != old_myData.fuelPress)
+      if (ui_fuelPressBar0 && ui_fuelPressVal0 && myData.fuelPress != old_myData.fuelPress)
       {
         lv_bar_set_value(ui_fuelPressBar0, myData.fuelPress, LV_ANIM_ON); /// set low press
         lv_label_set_text_fmt(ui_fuelPressVal0, "%.1f", myData.fuelPress / 100);
@@ -748,7 +748,7 @@ void slowUpdate()
     if (xSemaphoreTake(uiMutex, portMAX_DELAY) == pdTRUE)
     {
       // CLT
-      if (myData.clt != old_myData.clt)
+      if (ui_cltBar0 && ui_cltVal0 && myData.clt != old_myData.clt)
       {
         lv_bar_set_value(ui_cltBar0, myData.clt, LV_ANIM_ON);
         lv_label_set_text_fmt(ui_cltVal0, "%d", myData.clt);
@@ -763,7 +763,7 @@ void slowUpdate()
         old_myData.clt = myData.clt;
       }
       // IAT
-      if (myData.iat != old_myData.iat)
+      if (ui_iatBar0 && ui_iatVal0 && myData.iat != old_myData.iat)
       {
         lv_bar_set_value(ui_iatBar0, myData.iat, LV_ANIM_ON);
         lv_label_set_text_fmt(ui_iatVal0, "%d", myData.iat);
@@ -778,7 +778,7 @@ void slowUpdate()
         old_myData.iat = myData.iat;
       }
       // OIL T
-      if (myData.oilTemp != old_myData.oilTemp)
+      if (ui_oilTempBar0 && ui_oilTempVal1 && myData.oilTemp != old_myData.oilTemp)
       {
         lv_bar_set_value(ui_oilTempBar0, myData.oilTemp, LV_ANIM_ON);
         lv_label_set_text_fmt(ui_oilTempVal1, "%d", myData.oilTemp);
@@ -793,7 +793,7 @@ void slowUpdate()
         old_myData.oilTemp = myData.oilTemp;
       }
       // Vbat
-      if (myData.Vbat != old_myData.Vbat)
+      if (ui_vBattVal0 && myData.Vbat != old_myData.Vbat)
       {
         if (myData.Vbat < warningSet.vBatt)
         {
@@ -807,7 +807,7 @@ void slowUpdate()
         old_myData.Vbat = myData.Vbat;
       }
       // Fuel level
-      if (myData.fuelLevel != old_myData.fuelLevel)
+      if (ui_fuelLevelBar0 && ui_fuelLevelVal0 && myData.fuelLevel != old_myData.fuelLevel)
       {
         lv_bar_set_value(ui_fuelLevelBar0, myData.fuelLevel, LV_ANIM_ON);
         lv_label_set_text_fmt(ui_fuelLevelVal0, "%d", myData.fuelLevel);
@@ -845,17 +845,17 @@ void slowUpdate()
           if (protocolRunning && currentProtocol >= 0) {
             const char* protocolName = getProtocolName(currentProtocol);
             lv_label_set_text(ui_protocolVal, protocolName);
-            lv_obj_set_style_text_color(ui_protocolVal, lv_color_hex(0xFFFF00), LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_text_color(ui_protocolVal, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
           } else if (currentProtocol >= 0) {
             // Protocol selected but not running yet
             const char* protocolName = getProtocolName(currentProtocol);
             char statusText[50];
             snprintf(statusText, sizeof(statusText), "%s (Starting)", protocolName);
             lv_label_set_text(ui_protocolVal, statusText);
-            lv_obj_set_style_text_color(ui_protocolVal, lv_color_hex(0xFFFF00), LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_text_color(ui_protocolVal, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
           } else {
             lv_label_set_text(ui_protocolVal, "No Protocol");
-            lv_obj_set_style_text_color(ui_protocolVal, lv_color_hex(0xFFFF00), LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_text_color(ui_protocolVal, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
           }
         }
         
